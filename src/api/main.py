@@ -77,7 +77,7 @@ def predict_route():
         })
     except Exception as e:
         print(f"Error during prediction: {e}")
-        return jsonify({"error": str(e)}), 500
+        return jsonify({"error": "Internal server error during prediction"}), 500
 
 if __name__ == '__main__':
     app.run(host='localhost', port=8000)
