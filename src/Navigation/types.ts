@@ -1,8 +1,14 @@
+import type { CropId } from '../data/crops';
+
 export type RootStackParamList = {
   Splash: undefined;
   HomePage: undefined;
   PredictionScreen: undefined;
   CropsScreen: undefined;
+  CropGuides: { cropId: CropId };
+  DiseaseDetail: { diseaseId: string };
+  ScanHistory: undefined;
+  About: undefined;
   RiceDisease: undefined;
   RiceHealthyDisease: undefined;
   RiceNickBlast: undefined;

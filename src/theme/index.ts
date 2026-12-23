@@ -1,5 +1,3 @@
-import { Platform } from 'react-native';
-
 export const colors = {
   background: '#F4F7F1',
   backgroundDeep: '#EAF2EA',
@@ -45,26 +43,12 @@ export const radii = {
 };
 
 export const shadows = {
-  card: Platform.select({
-    ios: {
-      shadowColor: '#163B2D',
-      shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: 0.08,
-      shadowRadius: 18,
-    },
-    android: { elevation: 3 },
-    default: {},
-  }),
-  floating: Platform.select({
-    ios: {
-      shadowColor: '#0A3529',
-      shadowOffset: { width: 0, height: 12 },
-      shadowOpacity: 0.18,
-      shadowRadius: 24,
-    },
-    android: { elevation: 8 },
-    default: {},
-  }),
+  card: {
+    boxShadow: '0px 8px 18px rgba(22, 59, 45, 0.08)',
+  },
+  floating: {
+    boxShadow: '0px 12px 24px rgba(10, 53, 41, 0.18)',
+  },
 };
 
 export const type = {

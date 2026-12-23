@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   ActivityIndicator,
   Image,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -16,13 +17,15 @@ import { useNavigation } from '@react-navigation/native';
 import { AppButton, type IconName } from '../components/AppButton';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { predict, type PredictionResponse } from '../api/gemini';
+import { getCropById, getDiseaseByModelLabel } from '../data/crops';
+import { useScanHistory } from './ScanHistoryContext';
 import { colors, gradients, radii, shadows } from '../theme';
 import { useResponsive } from '../theme/responsive';
 
 const photoTips: { label: string; icon: IconName }[] = [
   { label: 'Good light', icon: 'sunny-outline' },
-  { label: 'One leaf', icon: 'leaf-outline' },
-  { label: 'Close-up', icon: 'scan-outline' },
+  { label: 'Plant part', icon: 'leaf-outline' },
+  { label: 'Sharp focus', icon: 'scan-outline' },
 ];
 
 const formatClassName = (value: string) => {
@@ -34,18 +37,27 @@ const formatClassName = (value: string) => {
 
 const PredictionScreen = () => {
   const navigation = useNavigation();
+  const { addScan } = useScanHistory();
   const { gutter, isCompact, isTablet } = useResponsive();
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [prediction, setPrediction] = useState<PredictionResponse | null>(null);
   const [isPredicting, setIsPredicting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const sendImageToAPI = async (base64: string, mimeType: string) => {
+  const sendImageToAPI = async (base64: string, mimeType: string, imageUri: string) => {
     setIsPredicting(true);
     try {
       const result = await predict({ base64, mimeType });
       if (result) {
+        const matched = getDiseaseByModelLabel(result.predicted_class);
         setPrediction(result);
+        addScan({
+          imageUri,
+          modelLabel: result.predicted_class,
+          confidence: result.confidence,
+          symptoms: result.symptoms,
+          diseaseId: matched?.id,
+        });
       } else {
         setError('No prediction was returned. Please try another photo.');
       }
@@ -65,7 +77,7 @@ const PredictionScreen = () => {
     setSelectedImage(asset.uri);
     setPrediction(null);
     setError(null);
-    void sendImageToAPI(asset.base64, asset.mimeType ?? 'image/jpeg');
+    void sendImageToAPI(asset.base64, asset.mimeType ?? 'image/jpeg', asset.uri);
   };
 
   const openCamera = async () => {
@@ -115,7 +127,14 @@ const PredictionScreen = () => {
   const confidence = prediction
     ? Math.min(Math.max(Number(prediction.confidence) || 0, 0), 100)
     : 0;
-  const recognized = prediction && prediction.predicted_class !== 'Unknown';
+  const matchedGuide = prediction
+    ? getDiseaseByModelLabel(prediction.predicted_class)
+    : undefined;
+  const matchedCrop = matchedGuide ? getCropById(matchedGuide.cropId) : undefined;
+  const differentialGuides = (prediction?.differential ?? [])
+    .map((label) => getDiseaseByModelLabel(label))
+    .filter((guide): guide is NonNullable<typeof guide> => Boolean(guide));
+  const recognized = Boolean(matchedGuide);
 
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
@@ -135,8 +154,8 @@ const PredictionScreen = () => {
         >
           <ScreenHeader
             eyebrow="AI diagnosis"
-            title="Scan a leaf"
-            subtitle="Add a clear photo of one leaf. We’ll check it for signs of disease."
+            title="Scan a crop"
+            subtitle="Add a clear photo of the affected leaf, fruit, stem, or whole plant."
             onBack={() => navigation.goBack()}
             compact={isCompact}
           />
@@ -150,11 +169,11 @@ const PredictionScreen = () => {
                 </View>
               </LinearGradient>
               <Text style={[styles.uploadTitle, { fontSize: isCompact ? 21 : 23 }]}>
-                Add a leaf photo
+                Add a crop photo
               </Text>
               <Text style={styles.uploadText}>
-                Fill the frame with the affected area and avoid shadows or blur for a more
-                useful result.
+                Fill the frame with the affected plant part and avoid shadows or blur for a
+                more useful result.
               </Text>
 
               <View style={styles.tips}>
@@ -191,7 +210,7 @@ const PredictionScreen = () => {
                 <LinearGradient colors={gradients.photoFade} style={styles.previewFade} />
                 <View style={styles.previewLabel}>
                   <View style={styles.previewDot} />
-                  <Text style={styles.previewLabelText}>Leaf photo ready</Text>
+                  <Text style={styles.previewLabelText}>Crop photo ready</Text>
                 </View>
               </View>
 
@@ -221,7 +240,7 @@ const PredictionScreen = () => {
               <View style={styles.loadingIcon}>
                 <ActivityIndicator size="large" color={colors.primary} />
               </View>
-              <Text style={styles.loadingTitle}>Examining your leaf…</Text>
+              <Text style={styles.loadingTitle}>Examining your photo…</Text>
               <Text style={styles.loadingText}>
                 Checking visual patterns and visible symptoms. This can take a few seconds.
               </Text>
@@ -253,28 +272,32 @@ const PredictionScreen = () => {
                         color={colors.lime}
                       />
                       <Text style={styles.resultBadgeText}>
-                        {recognized ? 'ANALYSIS COMPLETE' : 'UNCERTAIN RESULT'}
+                        {recognized ? 'LIKELY CATALOG MATCH' : 'UNCERTAIN RESULT'}
                       </Text>
                     </View>
                     <View style={styles.resultLeaf}>
                       <Ionicons name="leaf-outline" size={18} color={colors.lime} />
                     </View>
                   </View>
-                  <Text style={styles.resultLabel}>Most likely match</Text>
+                  <Text style={styles.resultLabel}>
+                    {matchedCrop && matchedGuide
+                      ? `${matchedCrop.shortName} · ${matchedGuide.category}`
+                      : 'Most likely match'}
+                  </Text>
                   <Text
                     style={[
                       styles.resultClass,
                       { fontSize: isCompact ? 26 : isTablet ? 35 : 31 },
                     ]}
                   >
-                    {formatClassName(prediction.predicted_class)}
+                    {matchedGuide?.name ?? formatClassName(prediction.predicted_class)}
                   </Text>
                 </LinearGradient>
 
                 <View style={styles.resultBody}>
                   <View style={styles.confidenceHeader}>
                     <View>
-                      <Text style={styles.metricLabel}>Confidence</Text>
+                      <Text style={styles.metricLabel}>Model confidence</Text>
                       <Text style={styles.metricValue}>{confidence.toFixed(1)}%</Text>
                     </View>
                     <View style={styles.metricIcon}>
@@ -306,14 +329,84 @@ const PredictionScreen = () => {
                   <Text style={styles.symptomsText}>
                     {prediction.symptoms || 'No symptom description was returned for this image.'}
                   </Text>
+
+                  {matchedGuide && matchedCrop ? (
+                    <>
+                      <View style={styles.divider} />
+                      <View style={[styles.matchCard, { backgroundColor: matchedCrop.tint }]}>
+                        <View style={styles.matchHeader}>
+                          <View style={[styles.matchIcon, { backgroundColor: matchedCrop.accent }]}>
+                            <Ionicons name="book-outline" size={18} color={colors.white} />
+                          </View>
+                          <View style={styles.matchHeading}>
+                            <Text style={[styles.matchEyebrow, { color: matchedCrop.accent }]}>
+                              MATCHED DISEASE GUIDE
+                            </Text>
+                            <Text style={styles.matchName}>{matchedGuide.name}</Text>
+                          </View>
+                        </View>
+                        <Text style={styles.matchSummary}>{matchedGuide.summary}</Text>
+                        <AppButton
+                          label="Open full guide"
+                          icon="document-text-outline"
+                          trailingIcon="arrow-forward"
+                          onPress={() =>
+                            navigation.navigate('DiseaseDetail', { diseaseId: matchedGuide.id })
+                          }
+                          style={styles.matchButton}
+                        />
+                      </View>
+                    </>
+                  ) : null}
+
+                  {differentialGuides.length > 0 ? (
+                    <>
+                      <Text style={styles.alternativesTitle}>Other possibilities to compare</Text>
+                      <View style={styles.alternatives}>
+                        {differentialGuides.map((guide) => (
+                          <Pressable
+                            key={guide.id}
+                            accessibilityRole="button"
+                            accessibilityLabel={`Open alternative guide ${guide.name}`}
+                            onPress={() =>
+                              navigation.navigate('DiseaseDetail', { diseaseId: guide.id })
+                            }
+                            style={({ pressed }) => [
+                              styles.alternativeChip,
+                              pressed && styles.chipPressed,
+                            ]}
+                          >
+                            <Text style={styles.alternativeText}>{guide.name}</Text>
+                            <Ionicons name="chevron-forward" size={14} color={colors.muted} />
+                          </Pressable>
+                        ))}
+                      </View>
+                    </>
+                  ) : null}
                 </View>
               </View>
+
+              {!matchedGuide ? (
+                <View style={styles.unknownCard}>
+                  <View style={styles.unknownIcon}>
+                    <Ionicons name="camera-outline" size={23} color={colors.primary} />
+                  </View>
+                  <View style={styles.unknownCopy}>
+                    <Text style={styles.unknownTitle}>A clearer photo can help</Text>
+                    <Text style={styles.unknownText}>
+                      Photograph one leaf in good light, fill the frame, and keep both healthy
+                      and affected areas visible. You can also browse the crop library manually.
+                    </Text>
+                  </View>
+                </View>
+              ) : null}
 
               <View style={styles.disclaimer}>
                 <Ionicons name="information-circle-outline" size={19} color={colors.primary} />
                 <Text style={styles.disclaimerText}>
-                  AI guidance can be wrong. Confirm the diagnosis with a local agronomist
-                  before treating a crop.
+                  {recognized
+                    ? 'This is a likely match from a single photo, not a confirmed diagnosis. Confidence is the model’s estimate and has not been laboratory validated.'
+                    : 'The photo did not support a reliable catalog match. Try another image or compare symptoms in the crop library.'}
                 </Text>
               </View>
             </>
@@ -666,6 +759,109 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 23,
     marginTop: 12,
+  },
+  matchCard: {
+    borderRadius: radii.lg,
+    padding: 16,
+  },
+  matchHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 11,
+  },
+  matchIcon: {
+    width: 39,
+    height: 39,
+    borderRadius: 13,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  matchHeading: {
+    flex: 1,
+  },
+  matchEyebrow: {
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 1.15,
+  },
+  matchName: {
+    color: colors.ink,
+    fontSize: 18,
+    fontWeight: '800',
+    letterSpacing: -0.3,
+    marginTop: 2,
+  },
+  matchSummary: {
+    color: colors.inkSoft,
+    fontSize: 14,
+    lineHeight: 21,
+    marginTop: 11,
+  },
+  matchButton: {
+    marginTop: 14,
+    minHeight: 48,
+  },
+  alternativesTitle: {
+    color: colors.ink,
+    fontSize: 13,
+    fontWeight: '800',
+    marginTop: 19,
+    marginBottom: 9,
+  },
+  alternatives: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  alternativeChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 11,
+    paddingVertical: 8,
+    borderRadius: radii.pill,
+    backgroundColor: colors.surfaceMuted,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  alternativeText: {
+    color: colors.inkSoft,
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  chipPressed: {
+    opacity: 0.62,
+  },
+  unknownCard: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
+    backgroundColor: colors.primarySoft,
+    borderRadius: radii.lg,
+    padding: 16,
+    marginTop: 16,
+  },
+  unknownIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.72)',
+  },
+  unknownCopy: {
+    flex: 1,
+  },
+  unknownTitle: {
+    color: colors.ink,
+    fontSize: 15,
+    fontWeight: '800',
+  },
+  unknownText: {
+    color: colors.inkSoft,
+    fontSize: 13,
+    lineHeight: 19,
+    marginTop: 4,
   },
   disclaimer: {
     flexDirection: 'row',

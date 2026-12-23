@@ -21,6 +21,11 @@ import WheatYellowDisease from '../app/WheatYellowDisease';
 import WheatBrownDisease from '../app/WheatBrownDisease';
 import PredictionScreen from '../app/PredictionScreen';
 import CropsScreen from '../app/CropsScreen';
+import CropGuidesScreen from '../app/CropGuidesScreen';
+import DiseaseDetailScreen from '../app/DiseaseDetailScreen';
+import ScanHistoryScreen from '../app/ScanHistoryScreen';
+import AboutScreen from '../app/AboutScreen';
+import { ScanHistoryProvider } from '../app/ScanHistoryContext';
 import { AuthProvider } from '../app/AuthContext';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -29,10 +34,11 @@ const AppNavigator = () => {
   return (
     <AuthProvider>
       <SafeAreaProvider>
-        <StatusBar style="dark" />
-        <NavigationContainer>
+        <ScanHistoryProvider>
+          <StatusBar style="dark" />
+          <NavigationContainer>
           <Stack.Navigator
-            initialRouteName="Splash"
+              initialRouteName="Splash"
             screenOptions={{
               headerShown: false,
               contentStyle: { backgroundColor: '#F4F7F1' },
@@ -48,6 +54,10 @@ const AppNavigator = () => {
               <Stack.Screen name="HomePage" component={HomePage} />
               <Stack.Screen name="PredictionScreen" component={PredictionScreen} />
               <Stack.Screen name="CropsScreen" component={CropsScreen} />
+              <Stack.Screen name="CropGuides" component={CropGuidesScreen} />
+              <Stack.Screen name="DiseaseDetail" component={DiseaseDetailScreen} />
+              <Stack.Screen name="ScanHistory" component={ScanHistoryScreen} />
+              <Stack.Screen name="About" component={AboutScreen} />
               <Stack.Screen name="RiceDisease" component={RiceDisease} />
               <Stack.Screen name="RiceHealthyDisease" component={RiceHealthyDisease} />
               <Stack.Screen name="RiceNickBlast" component={RiceNickBlast} />
@@ -62,7 +72,8 @@ const AppNavigator = () => {
               <Stack.Screen name="WheatYellowDisease" component={WheatYellowDisease} />
               <Stack.Screen name="WheatBrownDisease" component={WheatBrownDisease} />
           </Stack.Navigator>
-        </NavigationContainer>
+          </NavigationContainer>
+        </ScanHistoryProvider>
       </SafeAreaProvider>
     </AuthProvider>
   );

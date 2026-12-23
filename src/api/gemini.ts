@@ -6,11 +6,14 @@
 
 import axios from 'axios';
 import { GEMINI_API_KEY, GEMINI_MODEL, GEMINI_FALLBACK_MODELS } from './config';
+import { ALL_GUIDES } from '../data/crops';
 
 export interface PredictionResponse {
   predicted_class: string;
   confidence: number;
   symptoms: string;
+  /** Other catalog labels the model considered plausible, best first. */
+  differential: string[];
 }
 
 export interface LeafImage {
@@ -18,30 +21,53 @@ export interface LeafImage {
   mimeType: string;
 }
 
-// The exact label set the trained CNN used, so results stay comparable with the old
-// backend and with the per-disease screens in the app.
-const CLASS_NAMES = [
-  'Corn___Blight',
-  'Corn___Common_Rust',
-  'Corn___Gray_Leaf_Spot',
-  'Corn___Healthy',
-  'Rice___Brown_Spot',
-  'Rice___Healthy',
-  'Rice___Leaf_Blast',
-  'Wheat___Brown_Rust',
-  'Wheat___Healthy',
-  'Wheat___Yellow_Rust',
-];
+// One catalog drives the UI, the model constraints, and the guide opened after a result.
+const CLASS_NAMES = ALL_GUIDES.map((guide) => guide.modelLabel);
+const ALLOWED_LABELS = [...CLASS_NAMES, 'Unknown'];
 
-const PROMPT = `You are a plant pathologist examining a photograph of a crop leaf.
+const CATALOG_FOR_MODEL = ALL_GUIDES.map(
+  (guide) =>
+    `${guide.modelLabel} | ${guide.name} | ${guide.category} | Typical visible signs: ${guide.symptoms}`,
+).join('\n');
 
-Classify the leaf into exactly one of these labels:
-${CLASS_NAMES.join(', ')}
+const PROMPT = `You are a careful crop-disease screening assistant. You receive one photograph of a crop or plant part and must suggest the most likely entry from a fixed catalog. You cannot run a laboratory test, so never present a result as confirmed.
 
-Reply with JSON only, no markdown fences, in this shape:
-{"predicted_class": "<one of the labels above>", "confidence": <number between 0 and 100>, "symptoms": "<one or two sentences describing the visible symptoms you based the answer on>"}
+CATALOG (label | condition | group | typical visible signs):
+${CATALOG_FOR_MODEL}
 
-Use "Unknown" as predicted_class if the image is not a rice, wheat, or corn leaf.`;
+Decision rules:
+1. Choose exactly one catalog label that best matches the visible evidence, or "Unknown".
+2. Base the decision only on what can be seen in the leaf, fruit, stem, head, or whole plant. Do not guess a disease just from photo quality or a common regional problem.
+3. Compare lookalikes deliberately. For example, rusts have raised powdery pustules; bacterial spots may look angular or water-soaked; viral curling differs from herbicide injury; nutrient deficiency and mechanical damage can mimic disease.
+4. Use a Healthy label only when the visible plant part looks vigorous and consistent with the healthy reference, with no convincing disease signs. A blurry or distant photo does not prove health.
+5. Use "Unknown" when the crop is outside the catalog, no crop tissue is visible, the image is too blurred or dark, or visible signs do not support a catalog entry with reasonable confidence.
+6. Confidence is a calibrated certainty score for the visible evidence, not the probability that the plant truly has the disease. Use 90-100 only for unmistakable textbook signs with no close lookalike; 70-89 for characteristic signs that are clearly visible; 40-69 when features are limited or a lookalike remains plausible; 1-39 when very uncertain; 0 for Unknown. Avoid overconfidence on a single photo.
+7. \`symptoms\` must describe only visible features that support the choice and mention important image limitations. Do not invent lesions or laboratory facts.
+8. \`differential\` lists up to two other catalog labels that are plausible from this photo, best alternative first. Return an empty array when none is plausible.
+
+Return JSON only with exactly these fields:
+{
+  "predicted_class": "one allowed label or Unknown",
+  "confidence": 0,
+  "symptoms": "short evidence-based explanation",
+  "differential": ["up to two other catalog labels"]
+}`;
+
+const RESPONSE_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    predicted_class: { type: 'STRING', enum: ALLOWED_LABELS },
+    confidence: { type: 'INTEGER', minimum: 0, maximum: 100 },
+    symptoms: { type: 'STRING' },
+    differential: {
+      type: 'ARRAY',
+      items: { type: 'STRING', enum: CLASS_NAMES },
+      maxItems: 2,
+    },
+  },
+  required: ['predicted_class', 'confidence', 'symptoms', 'differential'],
+  propertyOrdering: ['predicted_class', 'confidence', 'symptoms', 'differential'],
+};
 
 function parseJsonResponse(text: string): PredictionResponse {
   // Models occasionally wrap JSON in ```json fences despite the instruction not to.
@@ -63,12 +89,29 @@ function parseJsonResponse(text: string): PredictionResponse {
     throw new Error(`Could not read the model response as JSON: ${text.slice(0, 120)}`);
   }
 
-  const confidence = Number(parsed.confidence);
+  const rawConfidence = Number(parsed.confidence);
+  const confidence = Number.isFinite(rawConfidence)
+    ? Math.min(Math.max(rawConfidence, 0), 100)
+    : 0;
+  const predictedClass = ALLOWED_LABELS.includes(String(parsed.predicted_class))
+    ? String(parsed.predicted_class)
+    : 'Unknown';
+  const differential = Array.isArray(parsed.differential)
+    ? parsed.differential
+        .filter(
+          (label: unknown): label is string =>
+            typeof label === 'string' &&
+            CLASS_NAMES.includes(label) &&
+            label !== predictedClass,
+        )
+        .slice(0, 2)
+    : [];
 
   return {
-    predicted_class: String(parsed.predicted_class ?? 'Unknown'),
-    confidence: Number.isFinite(confidence) ? confidence : 0,
+    predicted_class: predictedClass,
+    confidence: predictedClass === 'Unknown' ? Math.min(confidence, 39) : confidence,
     symptoms: String(parsed.symptoms ?? ''),
+    differential: Array.from(new Set(differential)),
   };
 }
 
@@ -88,8 +131,12 @@ async function requestPrediction(
             parts: [{ text: PROMPT }, { inline_data: { mime_type: mimeType, data: base64 } }],
           },
         ],
-        // Ask for JSON directly and keep it deterministic for repeated photos.
-        generationConfig: { temperature: 0, responseMimeType: 'application/json' },
+        // Constrain output to the shared catalog and keep repeated photos deterministic.
+        generationConfig: {
+          temperature: 0,
+          responseMimeType: 'application/json',
+          responseSchema: RESPONSE_SCHEMA,
+        },
       },
       {
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': GEMINI_API_KEY },

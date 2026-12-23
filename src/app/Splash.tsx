@@ -74,7 +74,7 @@ const Splash = () => {
             Spot it early.{'\n'}Protect the harvest.
           </Text>
           <Text style={styles.subtitle}>
-            Photograph a crop leaf and get an AI-assisted disease check with clear,
+            Photograph a crop leaf, fruit, or stem and get an AI-assisted check with clear,
             easy-to-follow guidance.
           </Text>
 

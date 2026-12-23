@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { AppButton, type IconName } from '../components/AppButton';
+import { CROPS } from '../data/crops';
 import type { RootStackParamList } from '../Navigation/types';
 import { colors, gradients, radii, shadows } from '../theme';
 import { MAX_CONTENT_WIDTH, useResponsive } from '../theme/responsive';
@@ -16,22 +17,13 @@ type QuickAction = {
   icon: IconName;
   accent: string;
   tint: string;
-  route: keyof RootStackParamList;
-};
-
-type CropShortcut = {
-  name: string;
-  meta: string;
-  image: any;
-  accent: string;
-  tint: string;
-  route: keyof RootStackParamList;
+  route: 'PredictionScreen' | 'CropsScreen' | 'ScanHistory' | 'About';
 };
 
 const quickActions: QuickAction[] = [
   {
     title: 'Disease scan',
-    description: 'Check a leaf photo with AI.',
+    description: 'Check a plant photo with AI.',
     icon: 'scan-outline',
     accent: colors.primary,
     tint: colors.primarySoft,
@@ -39,52 +31,41 @@ const quickActions: QuickAction[] = [
   },
   {
     title: 'Crop library',
-    description: 'Explore rice, wheat, and corn.',
+    description: 'Explore 12 major crops.',
     icon: 'grid-outline',
     accent: colors.corn,
     tint: colors.cornSoft,
     route: 'CropsScreen',
   },
-];
-
-const cropShortcuts: CropShortcut[] = [
   {
-    name: 'Rice',
-    meta: '3 guides',
-    image: require('../assets/images/Rice.jpg'),
-    accent: colors.rice,
-    tint: colors.riceSoft,
-    route: 'RiceDisease',
+    title: 'Scan history',
+    description: 'Revisit your recent checks.',
+    icon: 'time-outline',
+    accent: '#3D7890',
+    tint: '#E4F1F5',
+    route: 'ScanHistory',
   },
   {
-    name: 'Wheat',
-    meta: '3 guides',
-    image: require('../assets/images/Wheat.jpg'),
-    accent: colors.wheat,
-    tint: colors.wheatSoft,
-    route: 'WheatDisease',
-  },
-  {
-    name: 'Corn',
-    meta: '4 guides',
-    image: require('../assets/images/Corn.jpg'),
-    accent: colors.corn,
-    tint: colors.cornSoft,
-    route: 'CornDisease',
+    title: 'Help & safety',
+    description: 'Learn how screening works.',
+    icon: 'help-circle-outline',
+    accent: '#536B9A',
+    tint: '#E9EEF8',
+    route: 'About',
   },
 ];
 
 const steps: { title: string; text: string; icon: IconName }[] = [
-  { title: 'Capture', text: 'Photograph a leaf.', icon: 'camera-outline' },
+  { title: 'Capture', text: 'Photograph the affected part.', icon: 'camera-outline' },
   { title: 'Analyze', text: 'AI reviews the image.', icon: 'pulse-outline' },
   { title: 'Take action', text: 'Read the guidance.', icon: 'shield-checkmark-outline' },
 ];
 
 const HomePage = () => {
   const navigation = useNavigation();
-  const { gutter, isCompact, isSmall, isTablet, contentWidth } = useResponsive();
+  const { gutter, isCompact, isSmall, isTablet } = useResponsive();
   const tileGap = isCompact ? 8 : isTablet ? 14 : 10;
-  const cropTileWidth = Math.floor((contentWidth - tileGap * 2) / 3);
+  const cropTileWidth = isTablet ? 146 : isCompact ? 100 : 112;
 
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
@@ -167,10 +148,10 @@ const HomePage = () => {
                   Spot crop disease{isCompact || isSmall ? ' ' : '\n'}in seconds.
                 </Text>
                 <Text style={[styles.heroText, { maxWidth: isTablet ? 470 : 330 }]}>
-                  Snap a clear leaf photo and get an instant AI-assisted check.
+                  Snap a clear crop photo and get an instant AI-assisted check.
                 </Text>
                 <AppButton
-                  label="Scan a leaf"
+                  label="Scan a crop"
                   icon="scan-outline"
                   variant="light"
                   onPress={() => navigation.navigate('PredictionScreen')}
@@ -211,7 +192,7 @@ const HomePage = () => {
           </View>
 
           <View style={[styles.sectionHeader, styles.cropSectionHeader]}>
-            <Text style={styles.sectionTitle}>Explore crops</Text>
+            <Text style={styles.sectionTitle}>Explore all crops</Text>
             <Pressable
               accessibilityRole="button"
               onPress={() => navigation.navigate('CropsScreen')}
@@ -222,13 +203,17 @@ const HomePage = () => {
               <Ionicons name="arrow-forward" size={14} color={colors.primary} />
             </Pressable>
           </View>
-          <View style={[styles.cropRow, { gap: tileGap }]}>
-            {cropShortcuts.map((crop) => (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={[styles.cropRow, { gap: tileGap }]}
+          >
+            {CROPS.map((crop) => (
               <Pressable
-                key={crop.name}
+                key={crop.id}
                 accessibilityRole="button"
                 accessibilityLabel={`Explore ${crop.name} health guides`}
-                onPress={() => navigation.navigate(crop.route)}
+                onPress={() => navigation.navigate('CropGuides', { cropId: crop.id })}
                 style={({ pressed }) => [
                   styles.cropTile,
                   shadows.card,
@@ -238,23 +223,50 @@ const HomePage = () => {
                 ]}
               >
                 <View style={styles.cropImageRing}>
-                  <Image
-                    source={crop.image}
-                    style={[
-                      styles.cropImage,
-                      { width: isTablet ? 76 : isCompact ? 48 : 58, height: isTablet ? 76 : isCompact ? 48 : 58 },
-                    ]}
-                  />
+                  {crop.image ? (
+                    <Image
+                      source={crop.image}
+                      style={[
+                        styles.cropImage,
+                        {
+                          width: isTablet ? 76 : isCompact ? 48 : 58,
+                          height: isTablet ? 76 : isCompact ? 48 : 58,
+                        },
+                      ]}
+                    />
+                  ) : (
+                    <View
+                      style={[
+                        styles.cropFallback,
+                        {
+                          width: isTablet ? 76 : isCompact ? 48 : 58,
+                          height: isTablet ? 76 : isCompact ? 48 : 58,
+                        },
+                      ]}
+                    >
+                      <Ionicons
+                        name={crop.icon}
+                        size={isTablet ? 34 : isCompact ? 23 : 28}
+                        color={crop.accent}
+                      />
+                    </View>
+                  )}
                 </View>
-                <Text style={[styles.cropName, { color: crop.accent }]}>{crop.name}</Text>
-                <Text style={styles.cropMeta}>{crop.meta}</Text>
+                <Text
+                  style={[styles.cropName, { color: crop.accent }]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                >
+                  {crop.shortName}
+                </Text>
+                <Text style={styles.cropMeta}>{crop.guides.length} guides</Text>
               </Pressable>
             ))}
-          </View>
+          </ScrollView>
 
           <View style={styles.stepsCard}>
             <Text style={styles.stepsEyebrow}>HOW IT WORKS</Text>
-            <Text style={styles.stepsTitle}>From leaf to answer in moments.</Text>
+            <Text style={styles.stepsTitle}>From plant to answer in moments.</Text>
             <View style={styles.stepsRow}>
               {steps.map((step, index) => (
                 <View key={step.title} style={styles.step}>
@@ -507,12 +519,15 @@ const styles = StyleSheet.create({
   },
   cropRow: {
     flexDirection: 'row',
+    paddingBottom: 8,
+    paddingRight: 4,
   },
   cropTile: {
     alignItems: 'center',
     paddingVertical: 15,
     paddingHorizontal: 6,
     borderRadius: radii.lg,
+    backgroundColor: colors.surface,
   },
   cropTileTablet: {
     paddingVertical: 22,
@@ -525,6 +540,12 @@ const styles = StyleSheet.create({
   },
   cropImage: {
     borderRadius: 32,
+  },
+  cropFallback: {
+    borderRadius: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surfaceMuted,
   },
   cropName: {
     fontSize: 15,

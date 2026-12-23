@@ -1,21 +1,32 @@
 # Crops Care
 
-An Expo app for identifying diseases in rice, wheat, and corn from leaf photos, then
-browsing illustrated disease guides.
+An Expo app for screening crop health from photos, reviewing likely disease matches,
+and exploring practical field guides for 12 major crops.
 
 ## What the app does
 
-- Captures or selects a leaf photo.
-- Sends the image to Gemini for a suggested class, confidence score, and visible symptoms.
-- Provides reference galleries for rice, wheat, and corn diseases.
-- Displays full-screen reference images with pinch-to-zoom, pan, swipe-down-to-close,
-  and an accessible close button.
+- Captures or selects a crop photo and sends it to Gemini vision.
+- Constrains the model to the app's shared catalog of 12 crops and 53 healthy or disease guides.
+- Returns a likely match, a calibrated certainty estimate, visible evidence, and up to two
+  lookalikes to compare.
+- Opens the matching disease guide with signs, causes, management, and prevention.
+- Stores up to 30 recent scans on the device with AsyncStorage.
+- Includes searchable crop guides, reference photo galleries, a pinch-to-zoom viewer,
+  scan history, and a help and safety page.
+- Uses a responsive light agricultural theme with adaptive card grids for phones and tablets.
+
+The crops currently covered are rice, wheat, corn, barley, sorghum, pearl millet, soybean,
+groundnut, cotton, sugarcane, potato, and tomato.
+
+Prediction is a screening aid, not a confirmed diagnosis. The confidence value is the
+model's calibrated estimate from visible evidence and has not been laboratory validated.
 
 ## Stack
 
 - Expo SDK 58 / React Native 0.88 / React 19
 - TypeScript
 - Expo Image Picker and Expo Linear Gradient
+- Expo Vector Icons and AsyncStorage
 - React Navigation native stack
 - Axios for the Gemini REST requests
 
@@ -68,8 +79,10 @@ index.js                   Expo entry point
 app.json                   Expo configuration, app icon, and iOS permission messages
 assets/icon.png            Branded app icon
 src/Navigation/            Native stack and typed route names
-src/components/            Local Expo-compatible image viewer
-src/app/                   App screens and disease guides
+src/components/            Shared buttons, headers, guides, and image viewer
+src/data/crops.ts          Single source of truth for crops, labels, and disease content
+src/theme/                 Design tokens and responsive layout hook
+src/app/                   App screens, scan history context, and galleries
 src/api/                   Gemini client and configuration
 src/assets/images/         Bundled crop and disease images
 ios/                       Generated iOS native project (after prebuild)
