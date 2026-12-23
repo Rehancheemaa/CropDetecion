@@ -339,6 +339,7 @@ export const CROPS: CropInfo[] = [
     icon: 'leaf-outline',
     accent: '#B27A2B',
     tint: '#F8EEDB',
+    image: require('../assets/images/crops/Barley.jpg'),
     guides: [
       {
         id: 'barley-healthy',
@@ -398,6 +399,7 @@ export const CROPS: CropInfo[] = [
     icon: 'flower-outline',
     accent: '#A9533E',
     tint: '#F9E8E1',
+    image: require('../assets/images/crops/Sorghum.jpg'),
     guides: [
       {
         id: 'sorghum-healthy',
@@ -457,6 +459,7 @@ export const CROPS: CropInfo[] = [
     icon: 'leaf-outline',
     accent: '#B18A24',
     tint: '#F7F0D2',
+    image: require('../assets/images/crops/PearlMillet.jpg'),
     guides: [
       {
         id: 'pearl-millet-healthy',
@@ -516,6 +519,7 @@ export const CROPS: CropInfo[] = [
     icon: 'ellipse-outline',
     accent: '#5C873D',
     tint: '#EAF3DB',
+    image: require('../assets/images/crops/Soybean.jpg'),
     guides: [
       {
         id: 'soybean-healthy',
@@ -587,6 +591,7 @@ export const CROPS: CropInfo[] = [
     icon: 'ellipse-outline',
     accent: '#9B6B32',
     tint: '#F6EAD7',
+    image: require('../assets/images/crops/Groundnut.jpg'),
     guides: [
       {
         id: 'groundnut-healthy',
@@ -646,6 +651,7 @@ export const CROPS: CropInfo[] = [
     icon: 'cloud-outline',
     accent: '#3F8296',
     tint: '#E2F0F4',
+    image: require('../assets/images/crops/Cotton.jpg'),
     guides: [
       {
         id: 'cotton-healthy',
@@ -705,6 +711,7 @@ export const CROPS: CropInfo[] = [
     icon: 'leaf-outline',
     accent: '#3E8361',
     tint: '#E1F0E7',
+    image: require('../assets/images/crops/Sugarcane.jpg'),
     guides: [
       {
         id: 'sugarcane-healthy',
@@ -776,6 +783,7 @@ export const CROPS: CropInfo[] = [
     icon: 'ellipse-outline',
     accent: '#8B6D42',
     tint: '#F1EADF',
+    image: require('../assets/images/crops/Potato.jpg'),
     guides: [
       {
         id: 'potato-healthy',
@@ -835,6 +843,7 @@ export const CROPS: CropInfo[] = [
     icon: 'flower-outline',
     accent: '#C54A3D',
     tint: '#FBE6E1',
+    image: require('../assets/images/crops/Tomato.jpg'),
     guides: [
       {
         id: 'tomato-healthy',

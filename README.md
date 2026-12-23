@@ -18,6 +18,11 @@ and exploring practical field guides for 12 major crops.
 The crops currently covered are rice, wheat, corn, barley, sorghum, pearl millet, soybean,
 groundnut, cotton, sugarcane, potato, and tomato.
 
+Rice, wheat, and corn use the project's original illustrations. The nine additional crops
+use openly licensed Wikimedia Commons photographs; authors, licenses, and source links are
+recorded in [src/assets/images/crops/CREDITS.md](src/assets/images/crops/CREDITS.md) and in
+the app's Help & Safety page.
+
 Prediction is a screening aid, not a confirmed diagnosis. The confidence value is the
 model's calibrated estimate from visible evidence and has not been laboratory validated.
 

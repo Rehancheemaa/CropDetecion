@@ -171,6 +171,24 @@ const AboutScreen = () => {
             </Text>
           </View>
 
+          <View style={styles.credits}>
+            <View style={styles.creditsHeader}>
+              <Ionicons name="images-outline" size={20} color={colors.primary} />
+              <Text style={styles.creditsTitle}>Crop photography credits</Text>
+            </View>
+            <Text style={styles.creditsText}>
+              Barley: Jamain, CC BY-SA 3.0 · Sorghum: Christian Fischer, CC BY-SA 3.0 ·
+              Pearl millet: Shikoha Tautiko, CC BY-SA 4.0 · Soybean: H. Zell, CC BY-SA 3.0 ·
+              Groundnut: Pollinator, CC BY-SA 3.0 · Cotton: USDA NRCS, public domain ·
+              Sugarcane: 瑞丽江的河水, CC BY-SA 4.0 · Potato: H. Zell, CC BY-SA 3.0 ·
+              Tomato: domdomegg, CC BY 4.0.
+            </Text>
+            <Text style={styles.creditsNote}>
+              Photographs are from Wikimedia Commons. Source links and license details are in
+              src/assets/images/crops/CREDITS.md.
+            </Text>
+          </View>
+
           <View style={styles.actions}>
             <AppButton
               label="Start a crop scan"
@@ -253,6 +271,18 @@ const styles = StyleSheet.create({
   warningTitle: { color: colors.danger, fontSize: 17, fontWeight: '800' },
   warningText: { color: '#6F4038', fontSize: 14, lineHeight: 21 },
   warningStrong: { color: '#6F4038', fontSize: 13, lineHeight: 20, fontWeight: '800', marginTop: 10 },
+  credits: {
+    backgroundColor: colors.surface,
+    borderRadius: radii.xl,
+    padding: 17,
+    marginTop: 18,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  creditsHeader: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 8 },
+  creditsTitle: { color: colors.ink, fontSize: 14, fontWeight: '800' },
+  creditsText: { color: colors.muted, fontSize: 11, lineHeight: 18 },
+  creditsNote: { color: colors.muted, fontSize: 10, lineHeight: 16, marginTop: 7, fontStyle: 'italic' },
   actions: { marginTop: 22, gap: 10 },
   actionButton: { width: '100%' },
 });
