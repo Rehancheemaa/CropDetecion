@@ -24,7 +24,7 @@ export const predict = async (imageData: ImageData): Promise<PredictionResponse>
         uri: imageData.uri, // URI of the image
         name: imageData.name, // Filename of the image
         type: imageData.type, // MIME type of the image (e.g., 'image/jpeg')
-    });
+    } as unknown as Blob);
 
     try {
         const response = await axios.post<PredictionResponse>(API_URL, formData, {

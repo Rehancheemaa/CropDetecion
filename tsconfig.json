@@ -1,9 +1,16 @@
 {
-  "extends": "@react-native/typescript-config/tsconfig.json",
+  "extends": "expo/tsconfig.base",
   "compilerOptions": {
-    "baseUrl": "./src",  // Set this to the root directory of your project
-    "paths": {
-      "@api/*": ["./api"]  // Add path aliases if necessary
-    }
-  }
+    "strict": true
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.tsx"
+  ],
+  "exclude": [
+    "node_modules",
+    "android",
+    "ios",
+    "vendor"
+  ]
 }

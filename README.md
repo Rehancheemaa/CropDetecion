@@ -1,153 +1,81 @@
-# 🌾 AI-Based Crop Disease Detection (Mobile App)
-<p align="center">
-  <img src="https://img.shields.io/badge/React%20Native-0.73-blue?logo=react" />
-  <img src="https://img.shields.io/badge/TypeScript-5.0-blue?logo=typescript" />
-  <img src="https://img.shields.io/badge/Python-3.10-yellow?logo=python" />
-  <img src="https://img.shields.io/badge/Flask-2.3-green?logo=flask" />
-  <img src="https://img.shields.io/badge/License-MIT-purple" />
-</p>
+# Crops Care
 
-## 📖 Overview
+An Expo app for identifying diseases in rice, wheat, and corn from leaf photos, then
+browsing illustrated disease guides.
 
-> An **AI-driven mobile application** designed to accurately **identify and diagnose diseases in Rice, Wheat, and Corn crops** through advanced image analysis.
+## What the app does
 
-🚀 **Core Concept**  
-This app leverages the power of **Machine Learning** and **Convolutional Neural Networks (CNNs)** to process leaf images and:  
-- 🩺 Detect visible disease patterns.  
-- 🧪 Classify the specific disease type.  
-- 📋 Display comprehensive details including **symptoms, causes, and recommended next steps**.  
+- Captures or selects a leaf photo.
+- Sends the image to Gemini for a suggested class, confidence score, and visible symptoms.
+- Provides reference galleries for rice, wheat, and corn diseases.
+- Displays full-screen reference images with pinch-to-zoom, pan, swipe-down-to-close,
+  and an accessible close button.
 
-💡 **Why it matters**  
-By enabling **real-time, on-device detection**, the system empowers:
-- 👨‍🌾 **Farmers** to take immediate preventive or corrective measures.  
-- 🌱 **Agronomists** to quickly assess large-scale crop health.  
-- 📊 **Researchers** to gather accurate field data without manual inspections.
+## Stack
 
-📈 **Impact**  
-- Minimize yield losses through **early detection**.  
-- Reduce dependency on traditional, time-consuming diagnostic methods.  
-- Provide actionable insights to guide **efficient crop management**.
+- Expo SDK 58 / React Native 0.88 / React 19
+- TypeScript
+- Expo Image Picker and Expo Linear Gradient
+- React Navigation native stack
+- Axios for the Gemini REST requests
 
----
+## Run it
 
-## 📌 Features
-- 📱 **Cross-platform mobile app** built with React Native & TypeScript.
-- 🌾 Detects diseases for:
-  - **Rice** (e.g., Nick Blast, Brown Spot, Gray Leaf Spot, Healthy)
-  - **Wheat** (e.g., Brown Rust, Yellow Rust, Healthy)
-  - **Corn** (e.g., Common Rust, Blight, Gray Leaf Spot, Healthy)
-- 🤖 **AI Model** trained using Google Colab (Python) with **Convolutional Neural Networks (CNNs)** for image processing.
-- 🔍 Shows **predicted disease name** and **detected symptoms**.
-- 🌐 **Backend API** with Flask, accessed via **ngrok** tunnel.
+Use Node.js 22 LTS or another version supported by Expo SDK 58. Node 25 is not in the
+SDK's supported range.
 
----
-
-## 🛠️ Tech Stack
-
-### **Frontend**
-- React Native (TypeScript)
-- JavaScript
-- Objective-C / Objective-C++ (for iOS native modules)
-- Ruby (CocoaPods for iOS build)
-
-### **Backend**
-- Python (Flask API)
-- Ngrok (tunnel for backend access from mobile)
-
-### **Model Training**
-- Google Colab (Python)
-- TensorFlow / Keras
-- NumPy, Pandas
-- **Convolutional Neural Networks (CNNs)** for feature extraction and disease classification.
-
----
-
-## 📂 Folder Structure
-```
-📦 CropDiseaseDetectionApp
-┣ 📂 android/                # Native Android code
-┣ 📂 ios/                    # Native iOS code
-┣ 📂 src/                    # Main app source
-┃ ┣ 📂 Navigation/           # Navigation setup
-┃ ┣ 📂 api/                  # API call functions
-┃ ┣ 📂 app/                  # App screens & components
-┃ ┗ 📂 assets/images/        # Images used in the app
-┣ 📂 tests/                  # Test files
-┣ 📜 App.tsx                 # Main App entry point
-┣ 📜 index.js                # React Native entry point
-┣ 📜 package.json            # Project dependencies
-┣ 📜 tsconfig.json           # TypeScript configuration
-┣ 📜 README.md               # Documentation
-┣ 📜 babel.config.js         # Babel setup
-┣ 📜 metro.config.js         # Metro bundler setup
-┣ 📜 .eslintrc.js            # ESLint rules
-┣ 📜 .prettierrc.js          # Prettier rules
-┣ 📜 Gemfile                 # iOS gem dependencies
-┣ 📜 yarn.lock / package-lock.json
-```
-
----
-
-## ⚙️ How It Works
-1. **Model Training**
-   - Trained in **Google Colab** using a labeled dataset of rice, wheat, and corn leaf images.
-   - Model saved and integrated into the Flask backend.
-
-2. **Backend API**
-   - Python Flask server loads the trained model.
-   - Receives image from the mobile app, processes it, predicts the disease, and returns:
-     - Disease name
-     - Symptoms
-
-3. **Mobile App**
-   - Built in React Native with TypeScript.
-   - Allows users to capture/upload an image.
-   - Sends the image to backend API via **ngrok**.
-   - Displays prediction results and symptoms.
-
----
-
-## 🚀 Setup & Run
-
-### Backend (Python + Flask)
 ```bash
-# Install dependencies
-pip install -r requirements.txt
-
-# Run Flask API
-python app.py
+npm install
+npx expo start
 ```
 
-### Expose Backend with Ngrok
+Scan the terminal QR code with Expo Go, or press `i` for the iOS simulator.
+
+To create and install a native development build on a connected iPhone:
+
 ```bash
-ngrok http 8000
-# Copy the https URL from ngrok into your app's API config
+npx expo run:ios --device "iPhone"
 ```
 
-### Mobile App (React Native + TypeScript)
+The iOS bundle identifier and Apple team are configured in `app.json`. The native
+`ios/` project is generated by `npx expo prebuild`; regenerate it after changing
+native configuration such as permissions or the app icon.
+
+## Quality checks
+
 ```bash
-# Install dependencies
-yarn install
-
-# Run the app
-yarn start
+npm run typecheck
+npx expo-doctor
 ```
 
----
+## Prediction API
 
-## 🎯 Purpose
-The goal of this project is to:
-- **Assist farmers** in early disease detection.
-- **Prevent crop losses** by identifying symptoms quickly.
-- Provide **clear disease-specific information** to guide treatment.
+Gemini settings live in `src/api/config.ts`. Copy `.env.example` to `.env` and set
+`EXPO_PUBLIC_GEMINI_API_KEY` to your Google AI Studio key. The `.env` file is ignored by
+Git and values with the `EXPO_PUBLIC_` prefix are loaded by Expo at build time.
 
+This client-side setup is suitable only for local development. Move the request behind
+a backend before distributing the app so the key does not ship in the binary.
 
+The older Flask helper remains in `src/api/Api.tsx` for reference, but the prediction
+screen uses `src/api/gemini.ts`.
 
-## 🧑‍💻 Author
-**Rehan Cheema**  
-📧 Email: *rehancheemaa@gmail.com*
+## Project layout
 
----
+```text
+App.tsx                    Expo app root
+index.js                   Expo entry point
+app.json                   Expo configuration, app icon, and iOS permission messages
+assets/icon.png            Branded app icon
+src/Navigation/            Native stack and typed route names
+src/components/            Local Expo-compatible image viewer
+src/app/                   App screens and disease guides
+src/api/                   Gemini client and configuration
+src/assets/images/         Bundled crop and disease images
+ios/                       Generated iOS native project (after prebuild)
+```
 
-## 📜 License
-Licensed under the **MIT License**.
+## Security note
+
+Keep the real Gemini key in your local `.env` file. If a key has been shared or committed
+anywhere, rotate it in Google AI Studio and replace the value in `.env`.

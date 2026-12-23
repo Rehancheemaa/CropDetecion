@@ -1,4 +1,30 @@
 {
-  "name": "CropDetecion",
-  "displayName": "CropDetecion"
+  "expo": {
+    "name": "Crops Care",
+    "slug": "crops-care",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "cropscare",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.cropdetecion",
+      "appleTeamId": "N7YD3LXZ4T"
+    },
+    "android": {
+      "package": "com.cropdetecion",
+      "icon": "./assets/icon.png"
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Crops Care needs access to your photos so you can select crop leaf images for disease detection.",
+          "cameraPermission": "Crops Care uses your camera to photograph crop leaves for disease detection.",
+          "microphonePermission": false
+        }
+      ]
+    ]
+  }
 }

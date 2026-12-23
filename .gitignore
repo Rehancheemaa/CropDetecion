@@ -39,6 +39,15 @@ local.properties
 node_modules/
 npm-debug.log
 yarn-error.log
+.expo/
+dist/
+web-build/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
 
 # fastlane
 #
@@ -64,3 +73,8 @@ yarn-error.log
 
 # testing
 /coverage
+
+# local environment variables
+.env
+.env.*
+!.env.example

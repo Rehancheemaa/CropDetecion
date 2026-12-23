@@ -1,6 +1,9 @@
 import React from 'react';
+import { StatusBar } from 'expo-status-bar';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
-import { createStackNavigator } from '@react-navigation/stack';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import type { RootStackParamList } from './types';
 import HomePage from '../app/HomePage';
 import Splash from '../app/Splash';
 import RiceDisease from '../app/RiceDisease';
@@ -20,46 +23,47 @@ import PredictionScreen from '../app/PredictionScreen';
 import CropsScreen from '../app/CropsScreen';
 import { AuthProvider } from '../app/AuthContext';
 
-const Stack = createStackNavigator();
+const Stack = createNativeStackNavigator<RootStackParamList>();
 
 const AppNavigator = () => {
   return (
     <AuthProvider>
-      <NavigationContainer>
-        <Stack.Navigator initialRouteName="Splash">
-        {/* <Stack.Screen name="TodoList" component={TodoList} options={{ headerShown: false }} />
-        <Stack.Screen name="TodoEdit" component={TodoEdit} options={{ headerShown: false }} /> */}
-
-          {/* Authentication Screens */}
-          {/* <Stack.Screen name="Login" component={Login} options={{ headerShown: false }} />
-          <Stack.Screen name="Register" component={Register} options={{ headerShown: false }} /> */}
-
-          {/* Main Screens */}
-          <Stack.Screen name="Splash" component={Splash} options={{ headerShown: false }} />
-          <Stack.Screen name="HomePage" component={HomePage} options={{ headerShown: false }} />
-          <Stack.Screen name="PredictionScreen" component={PredictionScreen} options={{ headerShown: false }} />
-          <Stack.Screen name="CropsScreen" component={CropsScreen} options={{ headerShown: false }} />
-
-          {/* Rice disease screens */}
-          <Stack.Screen name="RiceDisease" component={RiceDisease} options={{ headerShown: false }} />
-          <Stack.Screen name="RiceHealthyDisease" component={RiceHealthyDisease} options={{ headerShown: false }} />
-          <Stack.Screen name="RiceNickBlast" component={RiceNickBlast} options={{ headerShown: false }} />
-          <Stack.Screen name="RiceGrayLeafDisease" component={RiceGrayLeafDisease} options={{ headerShown: false }} />
-
-          {/* Corn disease screens */}
-          <Stack.Screen name="CornDisease" component={CornDisease} options={{ headerShown: false }} />
-          <Stack.Screen name="CornHealthyDisease" component={CornHealthyDisease} options={{ headerShown: false }} />
-          <Stack.Screen name="CornCommonRustDisease" component={CornCommonRustDisease} options={{ headerShown: false }} />
-          <Stack.Screen name="CornBlightDisease" component={CornBlightDisease} options={{ headerShown: false }} />
-          <Stack.Screen name="CornGrayLeafDisease" component={CornGrayLeafDisease} options={{ headerShown: false }} />
-
-          {/* Wheat disease screens */}
-          <Stack.Screen name="WheatDisease" component={WheatDisease} options={{ headerShown: false }} />
-          <Stack.Screen name="WheatHealthyDisease" component={WheatHealthyDisease} options={{ headerShown: false }} />
-          <Stack.Screen name="WheatYellowDisease" component={WheatYellowDisease} options={{ headerShown: false }} />
-          <Stack.Screen name="WheatBrownDisease" component={WheatBrownDisease} options={{ headerShown: false }} />
-        </Stack.Navigator>
-      </NavigationContainer>
+      <SafeAreaProvider>
+        <StatusBar style="dark" />
+        <NavigationContainer>
+          <Stack.Navigator
+            initialRouteName="Splash"
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: '#F4F7F1' },
+              animation: 'slide_from_right',
+              statusBarStyle: 'dark',
+            }}
+          >
+              <Stack.Screen
+                name="Splash"
+                component={Splash}
+                options={{ animation: 'fade', statusBarStyle: 'light' }}
+              />
+              <Stack.Screen name="HomePage" component={HomePage} />
+              <Stack.Screen name="PredictionScreen" component={PredictionScreen} />
+              <Stack.Screen name="CropsScreen" component={CropsScreen} />
+              <Stack.Screen name="RiceDisease" component={RiceDisease} />
+              <Stack.Screen name="RiceHealthyDisease" component={RiceHealthyDisease} />
+              <Stack.Screen name="RiceNickBlast" component={RiceNickBlast} />
+              <Stack.Screen name="RiceGrayLeafDisease" component={RiceGrayLeafDisease} />
+              <Stack.Screen name="CornDisease" component={CornDisease} />
+              <Stack.Screen name="CornHealthyDisease" component={CornHealthyDisease} />
+              <Stack.Screen name="CornCommonRustDisease" component={CornCommonRustDisease} />
+              <Stack.Screen name="CornBlightDisease" component={CornBlightDisease} />
+              <Stack.Screen name="CornGrayLeafDisease" component={CornGrayLeafDisease} />
+              <Stack.Screen name="WheatDisease" component={WheatDisease} />
+              <Stack.Screen name="WheatHealthyDisease" component={WheatHealthyDisease} />
+              <Stack.Screen name="WheatYellowDisease" component={WheatYellowDisease} />
+              <Stack.Screen name="WheatBrownDisease" component={WheatBrownDisease} />
+          </Stack.Navigator>
+        </NavigationContainer>
+      </SafeAreaProvider>
     </AuthProvider>
   );
 };

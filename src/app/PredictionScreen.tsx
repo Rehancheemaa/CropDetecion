@@ -1,293 +1,686 @@
-import { useNavigation } from '@react-navigation/native';
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, ImageBackground, Image, Alert, PermissionsAndroid } from 'react-native';
-import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
-import axios from 'axios';
-import LinearGradient from 'react-native-linear-gradient';
+import {
+  ActivityIndicator,
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import * as ImagePicker from 'expo-image-picker';
+import { LinearGradient } from 'expo-linear-gradient';
+import { StatusBar } from 'expo-status-bar';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
+import { AppButton, type IconName } from '../components/AppButton';
+import { ScreenHeader } from '../components/ScreenHeader';
+import { predict, type PredictionResponse } from '../api/gemini';
+import { colors, gradients, radii, shadows } from '../theme';
+import { useResponsive } from '../theme/responsive';
 
-const apiUrl = 'https://content-causal-cattle.ngrok-free.app/predict'; // Update with your server endpoint
+const photoTips: { label: string; icon: IconName }[] = [
+  { label: 'Good light', icon: 'sunny-outline' },
+  { label: 'One leaf', icon: 'leaf-outline' },
+  { label: 'Close-up', icon: 'scan-outline' },
+];
 
-// Requesting camera permission
-const requestCameraPermission = async () => {
-    try {
-        const granted = await PermissionsAndroid.request(
-            PermissionsAndroid.PERMISSIONS.CAMERA,
-            {
-                title: 'Camera Permission',
-                message: 'This app needs access to your camera to take photos.',
-                buttonNeutral: 'Ask Me Later',
-                buttonNegative: 'Cancel',
-                buttonPositive: 'OK',
-            }
-        );
-        return granted === PermissionsAndroid.RESULTS.GRANTED;
-    } catch (err) {
-        console.warn(err);
-        Alert.alert("Permission Error", "Failed to request camera permission.");
-        return false;
-    }
-};
-
-// Requesting storage permissions
-const requestExternalStoragePermission = async () => {
-    try {
-        const granted = await PermissionsAndroid.request(
-            PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
-            {
-                title: 'Storage Permission',
-                message: 'This app needs access to your storage to select photos.',
-                buttonNeutral: 'Ask Me Later',
-                buttonNegative: 'Cancel',
-                buttonPositive: 'OK',
-            }
-        );
-        return granted === PermissionsAndroid.RESULTS.GRANTED;
-    } catch (err) {
-        console.warn(err);
-        Alert.alert("Permission Error", "Failed to request storage permission.");
-        return false;
-    }
+const formatClassName = (value: string) => {
+  if (value === 'Unknown') {
+    return 'Unknown leaf';
+  }
+  return value.replace(/_{2,}/g, ' · ').replace(/_/g, ' ');
 };
 
 const PredictionScreen = () => {
-    const navigation = useNavigation();
-    const [selectedImage, setSelectedImage] = useState<string | null>(null);
-    const [prediction, setPrediction] = useState<{ predicted_class: string; confidence: number; symptoms: string } | null>(null);
+  const navigation = useNavigation();
+  const { gutter, isCompact, isTablet } = useResponsive();
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [prediction, setPrediction] = useState<PredictionResponse | null>(null);
+  const [isPredicting, setIsPredicting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-    const openCamera = async () => {
-        const hasPermission = await requestCameraPermission();
-        if (!hasPermission) {
-            Alert.alert("Permission Denied", "Camera permission is required to take photos.");
-            return;
-        }
+  const sendImageToAPI = async (base64: string, mimeType: string) => {
+    setIsPredicting(true);
+    try {
+      const result = await predict({ base64, mimeType });
+      if (result) {
+        setPrediction(result);
+      } else {
+        setError('No prediction was returned. Please try another photo.');
+      }
+    } catch (requestError: any) {
+      console.error('Error making prediction:', requestError);
+      setError(requestError?.message ?? 'Failed to get a prediction. Please try again.');
+    } finally {
+      setIsPredicting(false);
+    }
+  };
 
-        launchCamera({ mediaType: 'photo', quality: 1 }, (response) => {
-            if (response.assets && response.assets.length > 0) {
-                const imageUri = response.assets[0].uri;
-                setSelectedImage(imageUri || null);
-                sendImageToAPI(imageUri || null);
-            }
-        });
-    };
+  const handleAsset = (asset?: ImagePicker.ImagePickerAsset) => {
+    if (!asset?.uri || !asset.base64) {
+      setError('No image data was received. Please choose the photo again.');
+      return;
+    }
+    setSelectedImage(asset.uri);
+    setPrediction(null);
+    setError(null);
+    void sendImageToAPI(asset.base64, asset.mimeType ?? 'image/jpeg');
+  };
 
-    const openGallery = async () => {
-        const hasPermission = await requestExternalStoragePermission();
-        if (!hasPermission) {
-            Alert.alert("Permission Denied", "Storage permission is required to select photos.");
-            return;
-        }
+  const openCamera = async () => {
+    setError(null);
+    try {
+      const permission = await ImagePicker.requestCameraPermissionsAsync();
+      if (!permission.granted) {
+        setError('Camera access is off. Allow camera access in Settings to take a leaf photo.');
+        return;
+      }
+      const result = await ImagePicker.launchCameraAsync({
+        mediaTypes: ['images'],
+        quality: 1,
+        base64: true,
+      });
+      if (!result.canceled) {
+        handleAsset(result.assets[0]);
+      }
+    } catch (cameraError: any) {
+      console.warn(cameraError);
+      setError('The camera could not be opened. Please try the photo library instead.');
+    }
+  };
 
-        launchImageLibrary({ mediaType: 'photo', quality: 1 }, (response) => {
-            if (response.assets && response.assets.length > 0) {
-                const imageUri = response.assets[0].uri;
-                setSelectedImage(imageUri || null);
-                sendImageToAPI(imageUri || null);
-            }
-        });
-    };
+  const openGallery = async () => {
+    setError(null);
+    try {
+      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) {
+        setError('Photo access is off. Allow access in Settings to choose a leaf photo.');
+        return;
+      }
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        quality: 1,
+        base64: true,
+      });
+      if (!result.canceled) {
+        handleAsset(result.assets[0]);
+      }
+    } catch (pickerError: any) {
+      console.warn(pickerError);
+      setError('The photo library could not be opened. Please try again.');
+    }
+  };
 
-    const sendImageToAPI = async (imageUri: string | null) => {
-        if (!imageUri) return;
+  const confidence = prediction
+    ? Math.min(Math.max(Number(prediction.confidence) || 0, 0), 100)
+    : 0;
+  const recognized = prediction && prediction.predicted_class !== 'Unknown';
 
-        const formData = new FormData();
-        formData.append('file', {
-            uri: imageUri,
-            type: 'image/jpeg',
-            name: 'crop_image.jpg',
-        });
-
-        try {
-            const response = await axios.post(apiUrl, formData, {
-                headers: {
-                    'Content-Type': 'multipart/form-data',
-                },
-            });
-
-            const result = response.data;
-            if (result) {
-                setPrediction({
-                    predicted_class: result.predicted_class,
-                    confidence: result.confidence,
-                    symptoms: result.symptoms,
-                });
-                Alert.alert("Prediction Result", `Class: ${result.predicted_class}\nConfidence: ${result.confidence.toFixed(2)}%`);
-            } else {
-                Alert.alert("Error", "No prediction received.");
-            }
-        } catch (error) {
-            console.error('Error making prediction:', error);
-            Alert.alert("Error", 'Failed to get prediction.');
-        }
-    };
-
-    return (
-        <ImageBackground
-            source={require('../assets/images/Cropsfield.jpg')}
-            style={styles.backgroundImage}
+  return (
+    <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
+      <StatusBar style="dark" />
+      <LinearGradient colors={gradients.screen} style={StyleSheet.absoluteFill} />
+      <View style={styles.pageGlow} />
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.scrollContent}
+      >
+        <View
+          style={[
+            styles.content,
+            { paddingHorizontal: gutter, maxWidth: isTablet ? 820 : 760 },
+          ]}
         >
-            {/* Linear Gradient overlay */}
-            <LinearGradient
-                colors={['rgba(0,0,0,0.7)', 'rgba(0,0,0,0.4)']}
-                style={styles.overlay}
-            >
-                <View style={styles.contentContainer}>
-                    {/* Header */}
-                    <Text style={styles.headerText}>Predictions</Text>
+          <ScreenHeader
+            eyebrow="AI diagnosis"
+            title="Scan a leaf"
+            subtitle="Add a clear photo of one leaf. We’ll check it for signs of disease."
+            onBack={() => navigation.goBack()}
+            compact={isCompact}
+          />
 
-                    {/* Subheader */}
-                    <Text style={styles.subHeaderText}>
-                        Upload or capture an image to get crop disease predictions and insights.
-                    </Text>
-
-                    <View style={styles.buttonRow}>
-                        <TouchableOpacity style={styles.cardButton} onPress={openGallery}>
-                            <Image
-                                style={styles.iconImage}
-                                source={require('../assets/images/imageprocessing.jpg')}
-                            />
-                            <Text style={styles.buttonText}>Open Gallery</Text>
-                        </TouchableOpacity>
-                        {/* <TouchableOpacity style={styles.cardButton} onPress={openCamera}>
-                            <Image
-                                style={styles.iconImage}
-                                source={require('../assets/images/imageprocessing.jpg')}
-                            />
-                            <Text style={styles.buttonText}>Open Camera</Text>
-                        </TouchableOpacity> */}
-                    </View>
-
-                    {selectedImage && (
-                        <View style={styles.imagePreview}>
-                            <Image
-                                source={{ uri: selectedImage }}
-                                style={{ width: 200, height: 200 }}
-                            />
-                        </View>
-                    )}
-
-                    {prediction && (
-                        <View style={styles.predictionContainer}>
-                            <View >
-                                <Text style={styles.predictionText}>Predicted Class: </Text>
-                                <Text style={[styles.predictionValue, { color: '#fff', textAlign: 'center' }]}>
-                                    {prediction.predicted_class}
-                                </Text>
-                            </View>
-                            <View >
-                                <Text style={styles.predictionText}>Confidence:</Text>
-                                <Text style={[styles.predictionValue, { color: '#fff', textAlign: 'center' }]}>
-                                    {prediction.confidence.toFixed(2)}%
-                                </Text>
-                            </View>
-                            <View style={[styles.predictionRow, { flexDirection: 'column', alignItems: 'center' }]}>
-                                <Text style={styles.predictionText}>Symptoms:</Text>
-                                <Text style={[styles.predictionValue, { color: '#fff', textAlign: 'center', width: '100%' }]}>
-                                    {prediction.symptoms}
-                                </Text>
-                            </View>
-                        </View>
-                    )}
+          {!selectedImage ? (
+            <View style={[styles.uploadCard, shadows.card]}>
+              <LinearGradient colors={gradients.primary} style={styles.uploadIcon}>
+                <Ionicons name="scan-outline" size={isCompact ? 35 : 40} color={colors.white} />
+                <View style={styles.uploadIconLeaf}>
+                  <Ionicons name="leaf" size={15} color={colors.primary} />
                 </View>
+              </LinearGradient>
+              <Text style={[styles.uploadTitle, { fontSize: isCompact ? 21 : 23 }]}>
+                Add a leaf photo
+              </Text>
+              <Text style={styles.uploadText}>
+                Fill the frame with the affected area and avoid shadows or blur for a more
+                useful result.
+              </Text>
 
-            </LinearGradient>
-        </ImageBackground>
-    );
+              <View style={styles.tips}>
+                {photoTips.map((tip) => (
+                  <View key={tip.label} style={styles.tipChip}>
+                    <Ionicons name={tip.icon} size={14} color={colors.primary} />
+                    <Text style={styles.tipChipText}>{tip.label}</Text>
+                  </View>
+                ))}
+              </View>
+
+              <View style={[styles.buttonGroup, isCompact && styles.buttonGroupStack]}>
+                <AppButton
+                  label="Open gallery"
+                  icon="images-outline"
+                  onPress={openGallery}
+                  disabled={isPredicting}
+                  style={[styles.mediaButton, isCompact && styles.mediaButtonStack]}
+                />
+                <AppButton
+                  label="Take photo"
+                  icon="camera-outline"
+                  variant="secondary"
+                  onPress={openCamera}
+                  disabled={isPredicting}
+                  style={[styles.mediaButton, isCompact && styles.mediaButtonStack]}
+                />
+              </View>
+            </View>
+          ) : (
+            <>
+              <View style={[styles.previewCard, shadows.card]}>
+                <Image source={{ uri: selectedImage }} style={styles.previewImage} resizeMode="cover" />
+                <LinearGradient colors={gradients.photoFade} style={styles.previewFade} />
+                <View style={styles.previewLabel}>
+                  <View style={styles.previewDot} />
+                  <Text style={styles.previewLabelText}>Leaf photo ready</Text>
+                </View>
+              </View>
+
+              <View style={[styles.buttonGroup, styles.previewActions, isCompact && styles.buttonGroupStack]}>
+                <AppButton
+                  label="Choose another"
+                  icon="images-outline"
+                  variant="secondary"
+                  onPress={openGallery}
+                  disabled={isPredicting}
+                  style={[styles.mediaButton, isCompact && styles.mediaButtonStack]}
+                />
+                <AppButton
+                  label="Take new photo"
+                  icon="camera-outline"
+                  variant="secondary"
+                  onPress={openCamera}
+                  disabled={isPredicting}
+                  style={[styles.mediaButton, isCompact && styles.mediaButtonStack]}
+                />
+              </View>
+            </>
+          )}
+
+          {isPredicting ? (
+            <View style={[styles.loadingCard, shadows.card]}>
+              <View style={styles.loadingIcon}>
+                <ActivityIndicator size="large" color={colors.primary} />
+              </View>
+              <Text style={styles.loadingTitle}>Examining your leaf…</Text>
+              <Text style={styles.loadingText}>
+                Checking visual patterns and visible symptoms. This can take a few seconds.
+              </Text>
+            </View>
+          ) : null}
+
+          {error && !isPredicting ? (
+            <View style={styles.errorCard}>
+              <View style={styles.errorIcon}>
+                <Ionicons name="alert-circle-outline" size={23} color={colors.danger} />
+              </View>
+              <View style={styles.errorCopy}>
+                <Text style={styles.errorTitle}>We couldn’t analyze that photo</Text>
+                <Text style={styles.errorText}>{error}</Text>
+              </View>
+            </View>
+          ) : null}
+
+          {prediction && !isPredicting ? (
+            <>
+              <View style={[styles.resultCard, shadows.card]}>
+                <LinearGradient colors={gradients.result} style={styles.resultTop}>
+                  <View style={styles.resultGlow} />
+                  <View style={styles.resultTopRow}>
+                    <View style={styles.resultBadge}>
+                      <Ionicons
+                        name={recognized ? 'checkmark-circle' : 'help-circle'}
+                        size={15}
+                        color={colors.lime}
+                      />
+                      <Text style={styles.resultBadgeText}>
+                        {recognized ? 'ANALYSIS COMPLETE' : 'UNCERTAIN RESULT'}
+                      </Text>
+                    </View>
+                    <View style={styles.resultLeaf}>
+                      <Ionicons name="leaf-outline" size={18} color={colors.lime} />
+                    </View>
+                  </View>
+                  <Text style={styles.resultLabel}>Most likely match</Text>
+                  <Text
+                    style={[
+                      styles.resultClass,
+                      { fontSize: isCompact ? 26 : isTablet ? 35 : 31 },
+                    ]}
+                  >
+                    {formatClassName(prediction.predicted_class)}
+                  </Text>
+                </LinearGradient>
+
+                <View style={styles.resultBody}>
+                  <View style={styles.confidenceHeader}>
+                    <View>
+                      <Text style={styles.metricLabel}>Confidence</Text>
+                      <Text style={styles.metricValue}>{confidence.toFixed(1)}%</Text>
+                    </View>
+                    <View style={styles.metricIcon}>
+                      <Ionicons name="analytics-outline" size={22} color={colors.primary} />
+                    </View>
+                  </View>
+                  <View
+                    accessibilityRole="progressbar"
+                    accessibilityLabel="Prediction confidence"
+                    accessibilityValue={{ min: 0, max: 100, now: Math.round(confidence) }}
+                    style={styles.progressTrack}
+                  >
+                    <LinearGradient
+                      colors={[colors.primaryBright, colors.primary]}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 0 }}
+                      style={[styles.progressFill, { width: `${confidence}%` }]}
+                    />
+                  </View>
+
+                  <View style={styles.divider} />
+
+                  <View style={styles.symptomsHeader}>
+                    <View style={styles.symptomsIcon}>
+                      <Ionicons name="eye-outline" size={20} color={colors.primary} />
+                    </View>
+                    <Text style={styles.symptomsTitle}>What we noticed</Text>
+                  </View>
+                  <Text style={styles.symptomsText}>
+                    {prediction.symptoms || 'No symptom description was returned for this image.'}
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.disclaimer}>
+                <Ionicons name="information-circle-outline" size={19} color={colors.primary} />
+                <Text style={styles.disclaimerText}>
+                  AI guidance can be wrong. Confirm the diagnosis with a local agronomist
+                  before treating a crop.
+                </Text>
+              </View>
+            </>
+          ) : null}
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
 };
 
 const styles = StyleSheet.create({
-    backgroundImage: {
-        flex: 1,
-        resizeMode: 'cover',
-    },
-    overlay: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    },
-    contentContainer: {
-        flex: 1,
-        alignItems: 'center',
-        paddingHorizontal: 20,
-    },
-    headerText: {
-        color: '#fff',
-        fontSize: 32,
-        fontWeight: 'bold',
-        textAlign: 'center',
-        marginBottom: 20,
-        textShadowColor: 'rgba(0, 0, 0, 0.75)',
-        textShadowOffset: { width: 2, height: 2 },
-        textShadowRadius: 5,
-        margin: 20,
-    },
-    subHeaderText: {
-        color: '#ccc', // Lighter text for contrast
-        fontSize: 18,
-        fontStyle: 'italic',
-        textAlign: 'center',
-        marginBottom: 20,
-        paddingHorizontal: 10, // Add padding for better readability
-    },
-    buttonRow: {
-        flexDirection: 'row',
-        width: '100%',
-    },
-    cardButton: {
-        width: 150,
-        height: 150,
-        backgroundColor: 'rgba(255, 255, 255, 0.2)',
-        borderRadius: 15,
-        justifyContent: 'center',
-        alignItems: 'center',
-        padding: 10,
-        margin: 10,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 5 },
-        shadowOpacity: 0.3,
-        shadowRadius: 8,
-        elevation: 5,
-    },
-    iconImage: {
-        width: 50,
-        height: 50,
-        resizeMode: 'contain',
-        marginBottom: 10,
-    },
-    buttonText: {
-        color: '#fff',
-        fontSize: 18,
-        fontWeight: 'bold',
-        textAlign: 'center',
-    },
-    imagePreview: {
-        marginTop: 20,
-        alignItems: 'center',
-    },
-    predictionContainer: {
-        marginTop: 30,
-    },
-    predictionRow: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginVertical: 5,
-        width: '100%', // Ensure the row spans the full width
-    },
-    predictionText: {
-        color: '#daa520',
-        fontSize: 18,
-        fontWeight: 'bold',
-        textAlign: 'center',
-        marginVertical: 5,
-    },
-    predictionValue: {
-        fontSize: 16,
-        fontWeight: 'bold',
-        color: '#fff', // Value color
-        textAlign: 'center', // Center-align the value
-    },
-
+  screen: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  pageGlow: {
+    position: 'absolute',
+    width: 280,
+    height: 280,
+    borderRadius: 140,
+    top: -150,
+    right: -115,
+    backgroundColor: 'rgba(214,242,125,0.2)',
+  },
+  scrollContent: {
+    paddingTop: 14,
+    paddingBottom: 38,
+  },
+  content: {
+    width: '100%',
+    alignSelf: 'center',
+  },
+  uploadCard: {
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderRadius: radii.xl,
+    paddingHorizontal: 20,
+    paddingTop: 28,
+    paddingBottom: 20,
+  },
+  uploadIcon: {
+    width: 86,
+    height: 86,
+    borderRadius: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 20,
+  },
+  uploadIconLeaf: {
+    position: 'absolute',
+    width: 29,
+    height: 29,
+    right: -5,
+    bottom: -3,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.lime,
+    borderWidth: 3,
+    borderColor: colors.surface,
+  },
+  uploadTitle: {
+    color: colors.ink,
+    fontWeight: '800',
+    letterSpacing: -0.45,
+    textAlign: 'center',
+  },
+  uploadText: {
+    color: colors.muted,
+    fontSize: 14,
+    lineHeight: 21,
+    textAlign: 'center',
+    marginTop: 8,
+    maxWidth: 410,
+  },
+  tips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 8,
+    marginTop: 18,
+    marginBottom: 23,
+  },
+  tipChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: radii.pill,
+    backgroundColor: colors.primarySoft,
+  },
+  tipChipText: {
+    color: colors.primary,
+    fontSize: 11,
+    fontWeight: '800',
+  },
+  buttonGroup: {
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    gap: 10,
+    width: '100%',
+  },
+  buttonGroupStack: {
+    flexDirection: 'column',
+  },
+  mediaButton: {
+    flex: 1,
+    paddingHorizontal: 12,
+  },
+  mediaButtonStack: {
+    flex: 0,
+    width: '100%',
+  },
+  previewCard: {
+    borderRadius: radii.xl,
+    backgroundColor: colors.surface,
+    overflow: 'hidden',
+    aspectRatio: 4 / 3,
+  },
+  previewImage: {
+    width: '100%',
+    height: '100%',
+  },
+  previewFade: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 92,
+  },
+  previewLabel: {
+    position: 'absolute',
+    left: 14,
+    bottom: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    backgroundColor: 'rgba(8,35,27,0.68)',
+    paddingHorizontal: 11,
+    paddingVertical: 7,
+    borderRadius: radii.pill,
+  },
+  previewDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: colors.lime,
+  },
+  previewLabelText: {
+    color: colors.white,
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  previewActions: {
+    marginTop: 12,
+  },
+  loadingCard: {
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderRadius: radii.xl,
+    paddingHorizontal: 24,
+    paddingVertical: 28,
+    marginTop: 16,
+  },
+  loadingIcon: {
+    width: 62,
+    height: 62,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primarySoft,
+    marginBottom: 14,
+  },
+  loadingTitle: {
+    color: colors.ink,
+    fontSize: 19,
+    fontWeight: '800',
+    letterSpacing: -0.25,
+  },
+  loadingText: {
+    color: colors.muted,
+    fontSize: 13,
+    lineHeight: 19,
+    textAlign: 'center',
+    marginTop: 6,
+    maxWidth: 330,
+  },
+  errorCard: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
+    backgroundColor: colors.dangerSoft,
+    borderRadius: radii.lg,
+    padding: 16,
+    marginTop: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(185,75,61,0.15)',
+  },
+  errorIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 13,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.65)',
+  },
+  errorCopy: {
+    flex: 1,
+  },
+  errorTitle: {
+    color: colors.danger,
+    fontSize: 15,
+    fontWeight: '800',
+  },
+  errorText: {
+    color: '#70413A',
+    fontSize: 13,
+    lineHeight: 19,
+    marginTop: 4,
+  },
+  resultCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radii.xl,
+    overflow: 'hidden',
+    marginTop: 16,
+  },
+  resultTop: {
+    paddingHorizontal: 21,
+    paddingTop: 19,
+    paddingBottom: 22,
+    overflow: 'hidden',
+  },
+  resultGlow: {
+    position: 'absolute',
+    width: 190,
+    height: 190,
+    borderRadius: 95,
+    right: -80,
+    top: -100,
+    backgroundColor: 'rgba(214,242,125,0.11)',
+  },
+  resultTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 19,
+  },
+  resultBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: radii.pill,
+  },
+  resultBadgeText: {
+    color: colors.lime,
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 1.05,
+  },
+  resultLeaf: {
+    width: 35,
+    height: 35,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.1)',
+  },
+  resultLabel: {
+    color: 'rgba(255,255,255,0.63)',
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 0.2,
+  },
+  resultClass: {
+    color: colors.white,
+    fontWeight: '800',
+    letterSpacing: -0.6,
+    lineHeight: 38,
+    marginTop: 5,
+    paddingRight: 24,
+  },
+  resultBody: {
+    padding: 21,
+  },
+  confidenceHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  metricLabel: {
+    color: colors.muted,
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  metricValue: {
+    color: colors.ink,
+    fontSize: 25,
+    fontWeight: '800',
+    letterSpacing: -0.5,
+    marginTop: 2,
+  },
+  metricIcon: {
+    width: 43,
+    height: 43,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primarySoft,
+  },
+  progressTrack: {
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: colors.surfaceMuted,
+    overflow: 'hidden',
+    marginTop: 10,
+  },
+  progressFill: {
+    height: '100%',
+    borderRadius: 4,
+  },
+  divider: {
+    height: 1,
+    backgroundColor: colors.border,
+    marginVertical: 19,
+  },
+  symptomsHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+  },
+  symptomsIcon: {
+    width: 35,
+    height: 35,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primarySoft,
+  },
+  symptomsTitle: {
+    color: colors.ink,
+    fontSize: 16,
+    fontWeight: '800',
+  },
+  symptomsText: {
+    color: colors.inkSoft,
+    fontSize: 15,
+    lineHeight: 23,
+    marginTop: 12,
+  },
+  disclaimer: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 9,
+    paddingHorizontal: 5,
+    marginTop: 17,
+  },
+  disclaimerText: {
+    flex: 1,
+    color: colors.muted,
+    fontSize: 12,
+    lineHeight: 18,
+    fontWeight: '500',
+  },
 });
 
 export default PredictionScreen;
