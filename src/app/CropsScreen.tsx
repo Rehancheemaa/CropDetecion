@@ -38,6 +38,7 @@ const CropsScreen = () => {
   const gap = isCompact ? 12 : isTablet ? 18 : 14;
   const cardWidth = Math.floor((contentWidth - gap * (columns - 1)) / columns);
   const imageHeight = columns === 1 ? 190 : isTablet ? 170 : isCompact ? 116 : 124;
+  const canUseFullCropName = (isTablet ? 205 : 177) <= cardWidth;
 
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
@@ -74,7 +75,7 @@ const CropsScreen = () => {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Clear search"
-                hitSlop={10}
+                hitSlop={12}
                 onPress={() => setQuery('')}
               >
                 <Ionicons name="close-circle" size={21} color={colors.muted} />
@@ -144,7 +145,9 @@ const CropsScreen = () => {
                       numberOfLines={1}
                       adjustsFontSizeToFit
                     >
-                      {crop.name}
+                      {crop.name.length > 14 && !canUseFullCropName
+                        ? crop.shortName
+                        : crop.name}
                     </Text>
                     <Text style={styles.summary} numberOfLines={isTablet ? 3 : isCompact ? 3 : 2}>
                       {crop.summary}

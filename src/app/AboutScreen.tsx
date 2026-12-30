@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
@@ -8,6 +8,7 @@ import { useNavigation } from '@react-navigation/native';
 import { AppButton } from '../components/AppButton';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { ALL_GUIDES, CROPS } from '../data/crops';
+import { PRIVACY_POLICY_URL } from '../api/config';
 import { colors, gradients, radii, shadows } from '../theme';
 import { useResponsive } from '../theme/responsive';
 
@@ -79,6 +80,7 @@ const AboutScreen = () => {
                   key={crop.id}
                   accessibilityRole="button"
                   accessibilityLabel={`Open ${crop.name} guides`}
+                  hitSlop={{ top: 8, bottom: 8 }}
                   onPress={() => navigation.navigate('CropGuides', { cropId: crop.id })}
                   style={({ pressed }) => [
                     styles.cropChip,
@@ -202,6 +204,16 @@ const AboutScreen = () => {
               icon="time-outline"
               variant="secondary"
               onPress={() => navigation.navigate('ScanHistory')}
+              style={styles.actionButton}
+            />
+            <AppButton
+              label="Privacy policy"
+              icon="shield-checkmark-outline"
+              trailingIcon="open-outline"
+              variant="secondary"
+              onPress={() => {
+                void Linking.openURL(PRIVACY_POLICY_URL);
+              }}
               style={styles.actionButton}
             />
           </View>

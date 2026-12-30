@@ -1,0 +1,320 @@
+[
+  {
+    "modelLabel": "Rice___Healthy",
+    "name": "Healthy Rice",
+    "category": "Healthy",
+    "symptoms": "Leaves are evenly green without spreading lesions or dead margins. Tillers stand well, panicles emerge normally, and grain filling is uniform."
+  },
+  {
+    "modelLabel": "Rice___Leaf_Blast",
+    "name": "Rice Blast",
+    "category": "Fungal",
+    "symptoms": "Leaf lesions are spindle or diamond shaped with gray centers and dark brown margins. Neck infection darkens the panicle base and can leave grains white and empty."
+  },
+  {
+    "modelLabel": "Rice___Brown_Spot",
+    "name": "Rice Brown Spot",
+    "category": "Fungal",
+    "symptoms": "Small oval to circular brown spots appear on leaves, often with a gray center and yellow halo. Spots can merge, and seedlings may be weak or patchy."
+  },
+  {
+    "modelLabel": "Rice___Bacterial_Leaf_Blight",
+    "name": "Bacterial Leaf Blight",
+    "category": "Bacterial",
+    "symptoms": "Yellow-green stripes run along leaf margins from the tip downward, later turning gray-white. Droplets of milky bacterial ooze may appear in humid mornings, and tillers may wilt."
+  },
+  {
+    "modelLabel": "Rice___Gray_Leaf_Spot",
+    "name": "Rice Gray Leaf Spot",
+    "category": "Fungal",
+    "symptoms": "Small narrow grayish-brown lesions form parallel to the leaf veins, mainly on older leaves. Lesions enlarge and merge into dead patches that reduce photosynthesis."
+  },
+  {
+    "modelLabel": "Wheat___Healthy",
+    "name": "Healthy Wheat",
+    "category": "Healthy",
+    "symptoms": "Leaves are uniformly green with no spreading pustules, powdery patches, or dark blotches. Heads emerge and fill evenly across the field."
+  },
+  {
+    "modelLabel": "Wheat___Brown_Rust",
+    "name": "Wheat Brown Rust",
+    "category": "Fungal",
+    "symptoms": "Small round to oval orange-brown pustules are scattered over the upper leaf surface, often with a yellow halo. Powdered spores rub off on fingers, and severe infection dries leaves early."
+  },
+  {
+    "modelLabel": "Wheat___Yellow_Rust",
+    "name": "Wheat Yellow Rust",
+    "category": "Fungal",
+    "symptoms": "Bright yellow powdery pustules line up between leaf veins, producing yellow dust that stains clothing. Severe infections yellow the whole leaf and stunt or reduce grain fill."
+  },
+  {
+    "modelLabel": "Wheat___Powdery_Mildew",
+    "name": "Wheat Powdery Mildew",
+    "category": "Fungal",
+    "symptoms": "White to gray fluffy or powdery patches appear first on lower leaves and then spread upward. Under the growth, tissue turns yellow to brown and may dry prematurely."
+  },
+  {
+    "modelLabel": "Corn___Healthy",
+    "name": "Healthy Corn",
+    "category": "Healthy",
+    "symptoms": "Leaves are evenly colored without expanding spots, pustules, or streaks. Stalks stand firmly and ears develop uniformly."
+  },
+  {
+    "modelLabel": "Corn___Common_Rust",
+    "name": "Corn Common Rust",
+    "category": "Fungal",
+    "symptoms": "Small cinnamon-brown to brick-red oval pustules form on both leaf surfaces and rupture to release powdery spores. Yellow halos may surround severe infections."
+  },
+  {
+    "modelLabel": "Corn___Blight",
+    "name": "Corn Leaf Blight",
+    "category": "Fungal",
+    "symptoms": "Northern corn leaf blight forms long gray-green to tan cigar-shaped lesions. Southern corn leaf blight tends to form smaller tan lesions with parallel edges on lower leaves."
+  },
+  {
+    "modelLabel": "Corn___Gray_Leaf_Spot",
+    "name": "Corn Gray Leaf Spot",
+    "category": "Fungal",
+    "symptoms": "Small rectangular gray to tan lesions with darker borders appear on lower leaves and move upward. Lesions follow veins and can merge, killing large leaf areas."
+  },
+  {
+    "modelLabel": "Barley___Healthy",
+    "name": "Healthy Barley",
+    "category": "Healthy",
+    "symptoms": "Leaves show no spreading blotches, pustules, or powdery patches. Spikes emerge and fill evenly across the field."
+  },
+  {
+    "modelLabel": "Barley___Powdery_Mildew",
+    "name": "Barley Powdery Mildew",
+    "category": "Fungal",
+    "symptoms": "White or gray powdery patches develop on leaves and sheaths. Tissue beneath turns yellow-brown and infected upper leaves may die early."
+  },
+  {
+    "modelLabel": "Barley___Net_Blotch",
+    "name": "Barley Net Blotch",
+    "category": "Fungal",
+    "symptoms": "Dark brown lines form a net-like pattern within tan lesions, or brown oval blotches enlarge and merge. Heavily infected leaves yellow and die early."
+  },
+  {
+    "modelLabel": "Barley___Spot_Blotch",
+    "name": "Barley Spot Blotch",
+    "category": "Fungal",
+    "symptoms": "Small dark brown oval to irregular spots develop yellow halos, enlarge, and merge. Severe infection kills lower leaves and can darken grain."
+  },
+  {
+    "modelLabel": "Sorghum___Healthy",
+    "name": "Healthy Sorghum",
+    "category": "Healthy",
+    "symptoms": "Leaves are free of spreading lesions and powdery pustules. Stalks and heads develop evenly without stunting."
+  },
+  {
+    "modelLabel": "Sorghum___Anthracnose",
+    "name": "Sorghum Anthracnose",
+    "category": "Fungal",
+    "symptoms": "Small circular to oval spots have dark margins and pale tan or gray centers. Lesions may follow the midrib and merge; dark fungal structures form in moist weather."
+  },
+  {
+    "modelLabel": "Sorghum___Rust",
+    "name": "Sorghum Rust",
+    "category": "Fungal",
+    "symptoms": "Small reddish-brown to purplish pustules rupture on leaf surfaces and release powdery spores. Heavy infection yellows leaves and can reduce grain fill."
+  },
+  {
+    "modelLabel": "Sorghum___Downy_Mildew",
+    "name": "Sorghum Downy Mildew",
+    "category": "Oomycete",
+    "symptoms": "Young leaves show pale yellow-green stripes and white downy growth on the underside, especially in humid mornings. Infected plants may be stunted or show shredded leaf tissue."
+  },
+  {
+    "modelLabel": "Pearl_Millet___Healthy",
+    "name": "Healthy Pearl Millet",
+    "category": "Healthy",
+    "symptoms": "Leaves are evenly green without pale stripes or gray lesions. Heads emerge normally and contain grain rather than leafy malformations."
+  },
+  {
+    "modelLabel": "Pearl_Millet___Downy_Mildew",
+    "name": "Pearl Millet Downy Mildew",
+    "category": "Oomycete",
+    "symptoms": "Seedlings show pale yellow leaves with white downy growth underneath. Later, floral parts may turn into leafy green structures called green ear, and plants are stunted."
+  },
+  {
+    "modelLabel": "Pearl_Millet___Rust",
+    "name": "Pearl Millet Rust",
+    "category": "Fungal",
+    "symptoms": "Small reddish-brown to orange pustules appear on leaves, often on the underside, and rupture to release powdery spores. Severe infection dries leaves early."
+  },
+  {
+    "modelLabel": "Pearl_Millet___Blast",
+    "name": "Pearl Millet Blast",
+    "category": "Fungal",
+    "symptoms": "Leaves develop small gray-white spindle or diamond-shaped lesions with dark borders. Neck infection can darken the head base and prevent grain filling."
+  },
+  {
+    "modelLabel": "Soybean___Healthy",
+    "name": "Healthy Soybean",
+    "category": "Healthy",
+    "symptoms": "Leaves are uniform green without expanding rust pustules, angular water-soaked spots, or yellowing lower leaves. Canopy closure is even and plants hold pods well."
+  },
+  {
+    "modelLabel": "Soybean___Rust",
+    "name": "Soybean Rust",
+    "category": "Fungal",
+    "symptoms": "Tiny tan to reddish-brown pustules form mainly on the underside of leaves and release spores. Upper surfaces show small angular yellow spots that may merge and cause early leaf drop."
+  },
+  {
+    "modelLabel": "Soybean___Frogeye_Leaf_Spot",
+    "name": "Frogeye Leaf Spot",
+    "category": "Fungal",
+    "symptoms": "Circular to angular spots have light gray or tan centers and narrow dark reddish-brown margins. A yellow halo may surround spots, which can merge on susceptible varieties."
+  },
+  {
+    "modelLabel": "Soybean___Bacterial_Blight",
+    "name": "Soybean Bacterial Blight",
+    "category": "Bacterial",
+    "symptoms": "Small angular yellow-green water-soaked spots turn brown to black, often with a yellow halo. Lesions may drop out, making leaves look ragged."
+  },
+  {
+    "modelLabel": "Soybean___Septoria_Brown_Spot",
+    "name": "Soybean Brown Spot",
+    "category": "Fungal",
+    "symptoms": "Small irregular dark brown spots appear on lower leaves, often with a yellow halo. Nearby tissue yellows and leaves may drop early, especially before pod fill."
+  },
+  {
+    "modelLabel": "Groundnut___Healthy",
+    "name": "Healthy Groundnut",
+    "category": "Healthy",
+    "symptoms": "Leaves are evenly green without dark spots, yellow halos, or orange pustules. Plants do not wilt unexpectedly and pods fill normally when lifted."
+  },
+  {
+    "modelLabel": "Groundnut___Early_Leaf_Spot",
+    "name": "Groundnut Early Leaf Spot",
+    "category": "Fungal",
+    "symptoms": "Nearly circular dark brown to black spots often form first on the upper leaf surface and are surrounded by a yellow halo. Brown spore masses may appear on the underside."
+  },
+  {
+    "modelLabel": "Groundnut___Late_Leaf_Spot",
+    "name": "Groundnut Late Leaf Spot",
+    "category": "Fungal",
+    "symptoms": "Nearly circular dark brown to black spots form, frequently first on the lower leaf surface. Orange-brown spore masses may develop underneath, and severe infection strips leaves."
+  },
+  {
+    "modelLabel": "Groundnut___Rust",
+    "name": "Groundnut Rust",
+    "category": "Fungal",
+    "symptoms": "Small raised orange, rust-red, or brown pustules appear mainly on the underside of leaves, often with yellow halos on top. Heavy infection curls, yellows, and dries leaves."
+  },
+  {
+    "modelLabel": "Cotton___Healthy",
+    "name": "Healthy Cotton",
+    "category": "Healthy",
+    "symptoms": "Leaves are flat and green without angular dark spots, mosaic yellowing, or thickened veins. Plants set squares and retain bolls normally."
+  },
+  {
+    "modelLabel": "Cotton___Bacterial_Blight",
+    "name": "Cotton Bacterial Blight",
+    "category": "Bacterial",
+    "symptoms": "Small angular water-soaked leaf spots turn brown to black and may be limited by veins, often with a yellow halo. Black streaks can follow veins, and bolls develop sunken water-soaked lesions."
+  },
+  {
+    "modelLabel": "Cotton___Alternaria_Leaf_Spot",
+    "name": "Cotton Alternaria Leaf Spot",
+    "category": "Fungal",
+    "symptoms": "Small circular brown spots enlarge and show dark concentric rings with a yellow halo. Severe infection causes yellowing, dry spots, and premature leaf drop."
+  },
+  {
+    "modelLabel": "Cotton___Cotton_Leaf_Curl_Virus",
+    "name": "Cotton Leaf Curl Virus",
+    "category": "Viral",
+    "symptoms": "Leaves curl upward or downward, veins thicken, and cup-shaped enations may appear underneath. Plants are stunted, internodes shorten, and boll number and size fall."
+  },
+  {
+    "modelLabel": "Sugarcane___Healthy",
+    "name": "Healthy Sugarcane",
+    "category": "Healthy",
+    "symptoms": "Leaves are green without spreading pustules, yellow spotting, or sudden top drying. Stalks remain firm and internodes are uniform."
+  },
+  {
+    "modelLabel": "Sugarcane___Brown_Rust",
+    "name": "Sugarcane Brown Rust",
+    "category": "Fungal",
+    "symptoms": "Small elongated orange-brown pustules form on both leaf surfaces, often with yellow halos. Pustules can merge and turn dark, and severe infection dries older leaves."
+  },
+  {
+    "modelLabel": "Sugarcane___Yellow_Spot",
+    "name": "Sugarcane Yellow Spot",
+    "category": "Fungal",
+    "symptoms": "Small yellow, yellowish-brown, or reddish spots appear on leaves and may develop pale centers with yellow halos. Heavy infection produces large dead patches and early drying of older leaves."
+  },
+  {
+    "modelLabel": "Sugarcane___Red_Rot",
+    "name": "Sugarcane Red Rot",
+    "category": "Fungal",
+    "symptoms": "Top leaves yellow, wilt, and dry while other stools remain green. Split stalks show reddish discoloration crossed by white patches, often with sour odor and hollow tissue."
+  },
+  {
+    "modelLabel": "Sugarcane___Smut",
+    "name": "Sugarcane Smut",
+    "category": "Fungal",
+    "symptoms": "A whip-like structure grows from the top of infected shoots, initially covered by a silvery membrane and later exposing black powdery spores. Plants are stunted, thin, and may produce many grassy tillers."
+  },
+  {
+    "modelLabel": "Potato___Healthy",
+    "name": "Healthy Potato",
+    "category": "Healthy",
+    "symptoms": "Leaves are uniform green without water-soaked patches, dark target spots, or spreading yellowing. Stems stand well and new growth is normal."
+  },
+  {
+    "modelLabel": "Potato___Late_Blight",
+    "name": "Potato Late Blight",
+    "category": "Oomycete",
+    "symptoms": "Irregular water-soaked pale green to dark brown or black lesions enlarge quickly, sometimes with pale margins. White fuzzy growth appears underneath in humid weather, and foliage can collapse with a distinctive odor."
+  },
+  {
+    "modelLabel": "Potato___Early_Blight",
+    "name": "Potato Early Blight",
+    "category": "Fungal",
+    "symptoms": "Small dark brown to black spots enlarge into target-like rings with a yellow halo, mainly on lower older leaves. Severe infection dries and drops leaves prematurely."
+  },
+  {
+    "modelLabel": "Potato___Septoria_Leaf_Spot",
+    "name": "Potato Septoria Leaf Spot",
+    "category": "Fungal",
+    "symptoms": "Small brown to gray spots with dark borders and lighter centers appear on lower leaves. Tiny black dots may be visible inside spots, and heavily infected leaves yellow and drop."
+  },
+  {
+    "modelLabel": "Tomato___Healthy",
+    "name": "Healthy Tomato",
+    "category": "Healthy",
+    "symptoms": "Leaves are flat, uniformly green, and free of expanding spots, yellow margins, or powdery growth. Stems are sturdy and new growth is not curled or stunted."
+  },
+  {
+    "modelLabel": "Tomato___Late_Blight",
+    "name": "Tomato Late Blight",
+    "category": "Oomycete",
+    "symptoms": "Large irregular water-soaked gray-green to dark brown lesions spread quickly from leaf tips and edges. White fuzzy growth may appear on the underside in humid conditions, and fruit develops firm brown blotches."
+  },
+  {
+    "modelLabel": "Tomato___Early_Blight",
+    "name": "Tomato Early Blight",
+    "category": "Fungal",
+    "symptoms": "Small dark brown spots enlarge into target-like rings, often with a yellow area around them. Lower leaves yellow and drop first; stems and fruit can also develop dark, sunken spots."
+  },
+  {
+    "modelLabel": "Tomato___Septoria_Leaf_Spot",
+    "name": "Tomato Septoria Leaf Spot",
+    "category": "Fungal",
+    "symptoms": "Small circular spots have gray to tan centers, dark margins, and tiny black dots in the middle. Lower leaves yellow, dry, and drop, exposing fruit to sunscald."
+  },
+  {
+    "modelLabel": "Tomato___Bacterial_Spot",
+    "name": "Tomato Bacterial Spot",
+    "category": "Bacterial",
+    "symptoms": "Small water-soaked yellow-green spots turn dark brown to black, often with a yellow halo and slightly greasy look. Spots may merge; fruit develops small raised or scabby dark lesions."
+  },
+  {
+    "modelLabel": "Tomato___Yellow_Leaf_Curl_Virus",
+    "name": "Tomato Yellow Leaf Curl Virus",
+    "category": "Viral",
+    "symptoms": "Young leaves turn yellow at the margins and curl upward into cups. New growth is stunted, internodes are short, flowers may drop, and fruit set is greatly reduced."
+  }
+]

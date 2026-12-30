@@ -1,0 +1,42 @@
+{
+  "cli": {
+    "version": ">= 24.10.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal"
+    },
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      }
+    },
+    "production": {
+      "autoIncrement": true,
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "ios": {
+        "image": "latest"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "ios": {
+        "bundleIdentifier": "com.cropdetecion",
+        "ascAppId": "6852714138",
+        "appleTeamId": "N7YD3LXZ4T",
+        "ascApiKeyPath": "/Users/adeelcheema/Desktop/DevNack/madical-tracker-mobile/AuthKey_K3AH99W5XX.p8",
+        "ascApiKeyIssuerId": "c3a069aa-49df-4cda-b088-305a3c995567",
+        "ascApiKeyId": "K3AH99W5XX"
+      },
+      "android": {
+        "track": "internal"
+      }
+    }
+  }
+}

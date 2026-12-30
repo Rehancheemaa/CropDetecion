@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   ActivityIndicator,
   Image,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -10,6 +11,7 @@ import {
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as ImagePicker from 'expo-image-picker';
+import { manipulateAsync, SaveFormat, type Action } from 'expo-image-manipulator';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -28,6 +30,17 @@ const photoTips: { label: string; icon: IconName }[] = [
   { label: 'Sharp focus', icon: 'scan-outline' },
 ];
 
+const MAX_UPLOAD_DIMENSION = 1280;
+const UPLOAD_JPEG_QUALITY = 0.78;
+const HISTORY_MAX_DIMENSION = 480;
+const HISTORY_JPEG_QUALITY = 0.72;
+
+type PreparedImage = {
+  base64: string;
+  mimeType: string;
+  uri: string;
+};
+
 const formatClassName = (value: string) => {
   if (value === 'Unknown') {
     return 'Unknown leaf';
@@ -35,10 +48,137 @@ const formatClassName = (value: string) => {
   return value.replace(/_{2,}/g, ' · ').replace(/_/g, ' ');
 };
 
+const toDataUri = (base64: string, mimeType: string) => `data:${mimeType};base64,${base64}`;
+
+const renderJpegFromImage = (
+  image: HTMLImageElement,
+  maxSize: number,
+  quality: number,
+): string => {
+  const scale = Math.min(
+    1,
+    maxSize / Math.max(image.naturalWidth || 1, image.naturalHeight || 1),
+  );
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round((image.naturalWidth || 1) * scale));
+  canvas.height = Math.max(1, Math.round((image.naturalHeight || 1) * scale));
+  const context = canvas.getContext('2d');
+  if (!context) {
+    return image.src;
+  }
+  context.fillStyle = '#FFFFFF';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/jpeg', quality);
+};
+
+const resizeWebImage = (
+  source: string,
+  maxSize: number,
+  quality: number,
+): Promise<PreparedImage> =>
+  new Promise((resolve, reject) => {
+    const image = document.createElement('img');
+    image.onload = () => {
+      try {
+        const uri = renderJpegFromImage(image, maxSize, quality);
+        const base64 = uri.includes(',') ? uri.slice(uri.indexOf(',') + 1) : '';
+        if (!base64) {
+          reject(new Error('Could not prepare the photo. Please choose it again.'));
+          return;
+        }
+        resolve({ base64, mimeType: 'image/jpeg', uri });
+      } catch {
+        reject(new Error('Could not prepare the photo. Please choose it again.'));
+      }
+    };
+    image.onerror = () =>
+      reject(new Error('Could not read that photo. Please choose a different image.'));
+    image.src = source;
+  });
+
+// Browsers hand back short-lived blob URLs and localStorage is only a few MB. Keep a
+// compact JPEG copy for the saved scan history so it still loads after a refresh.
+const createWebHistoryImage = (base64: string, mimeType: string): Promise<string> => {
+  const original = toDataUri(base64, mimeType);
+  if (Platform.OS !== 'web' || typeof document === 'undefined') {
+    return Promise.resolve(original);
+  }
+
+  return new Promise((resolve) => {
+    const image = document.createElement('img');
+    image.onload = () => {
+      try {
+        resolve(renderJpegFromImage(image, HISTORY_MAX_DIMENSION, HISTORY_JPEG_QUALITY));
+      } catch {
+        resolve(original);
+      }
+    };
+    image.onerror = () => resolve(original);
+    image.src = original;
+  });
+};
+
+// Phone cameras produce very large files. Downscale and re-encode before upload so the
+// request stays fast, fits within the service limit, and does not keep a full-size image
+// in memory while the scan is running.
+const prepareImageForUpload = async (
+  asset: ImagePicker.ImagePickerAsset,
+): Promise<PreparedImage> => {
+  const originalMime = asset.mimeType ?? 'image/jpeg';
+
+  if (Platform.OS === 'web') {
+    const source = asset.uri || (asset.base64 ? toDataUri(asset.base64, originalMime) : '');
+    if (!source) {
+      throw new Error('Could not read that photo. Please choose it again.');
+    }
+    return resizeWebImage(source, MAX_UPLOAD_DIMENSION, UPLOAD_JPEG_QUALITY);
+  }
+
+  try {
+    const width = asset.width ?? 0;
+    const height = asset.height ?? 0;
+    const longestSide = Math.max(width, height);
+    const actions: Action[] =
+      longestSide > MAX_UPLOAD_DIMENSION
+        ? [
+            {
+              resize:
+                width >= height
+                  ? { width: MAX_UPLOAD_DIMENSION }
+                  : { height: MAX_UPLOAD_DIMENSION },
+            },
+          ]
+        : [];
+    const result = await manipulateAsync(asset.uri, actions, {
+      compress: UPLOAD_JPEG_QUALITY,
+      format: SaveFormat.JPEG,
+      base64: true,
+    });
+    if (result.base64) {
+      return { base64: result.base64, mimeType: 'image/jpeg', uri: result.uri };
+    }
+  } catch (manipulationError) {
+    console.warn('Could not resize image before upload:', manipulationError);
+  }
+
+  if (asset.base64) {
+    return { base64: asset.base64, mimeType: originalMime, uri: asset.uri };
+  }
+  throw new Error('Could not prepare the photo. Please choose it again.');
+};
+
 const PredictionScreen = () => {
   const navigation = useNavigation();
   const { addScan } = useScanHistory();
-  const { gutter, isCompact, isTablet } = useResponsive();
+  const { gutter, width, isCompact, isTablet } = useResponsive();
+  // Two side-by-side photo buttons start truncating their labels on common phone
+  // widths (including iPhone SE and 360dp Android handsets), so stack them early.
+  const stackPhotoActions = width < 480;
+  const canUseCamera =
+    Platform.OS !== 'web' ||
+    (typeof navigator !== 'undefined' &&
+      /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent));
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [prediction, setPrediction] = useState<PredictionResponse | null>(null);
   const [isPredicting, setIsPredicting] = useState(false);
@@ -50,9 +190,13 @@ const PredictionScreen = () => {
       const result = await predict({ base64, mimeType });
       if (result) {
         const matched = getDiseaseByModelLabel(result.predicted_class);
+        const historyImageUri =
+          Platform.OS === 'web'
+            ? await createWebHistoryImage(base64, mimeType)
+            : imageUri;
         setPrediction(result);
         addScan({
-          imageUri,
+          imageUri: historyImageUri,
           modelLabel: result.predicted_class,
           confidence: result.confidence,
           symptoms: result.symptoms,
@@ -69,15 +213,23 @@ const PredictionScreen = () => {
     }
   };
 
-  const handleAsset = (asset?: ImagePicker.ImagePickerAsset) => {
-    if (!asset?.uri || !asset.base64) {
+  const handleAsset = async (asset?: ImagePicker.ImagePickerAsset) => {
+    if (!asset?.uri) {
       setError('No image data was received. Please choose the photo again.');
       return;
     }
-    setSelectedImage(asset.uri);
     setPrediction(null);
     setError(null);
-    void sendImageToAPI(asset.base64, asset.mimeType ?? 'image/jpeg', asset.uri);
+    setIsPredicting(true);
+    try {
+      const prepared = await prepareImageForUpload(asset);
+      setSelectedImage(prepared.uri);
+      await sendImageToAPI(prepared.base64, prepared.mimeType, prepared.uri);
+    } catch (preparationError: any) {
+      console.warn('Error preparing image:', preparationError);
+      setIsPredicting(false);
+      setError(preparationError?.message ?? 'Could not prepare the photo. Please try again.');
+    }
   };
 
   const openCamera = async () => {
@@ -90,11 +242,11 @@ const PredictionScreen = () => {
       }
       const result = await ImagePicker.launchCameraAsync({
         mediaTypes: ['images'],
-        quality: 1,
-        base64: true,
+        quality: 0.85,
+        base64: Platform.OS === 'web',
       });
       if (!result.canceled) {
-        handleAsset(result.assets[0]);
+        void handleAsset(result.assets[0]);
       }
     } catch (cameraError: any) {
       console.warn(cameraError);
@@ -112,11 +264,11 @@ const PredictionScreen = () => {
       }
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ['images'],
-        quality: 1,
-        base64: true,
+        quality: 0.85,
+        base64: Platform.OS === 'web',
       });
       if (!result.canceled) {
-        handleAsset(result.assets[0]);
+        void handleAsset(result.assets[0]);
       }
     } catch (pickerError: any) {
       console.warn(pickerError);
@@ -185,22 +337,24 @@ const PredictionScreen = () => {
                 ))}
               </View>
 
-              <View style={[styles.buttonGroup, isCompact && styles.buttonGroupStack]}>
+              <View style={[styles.buttonGroup, stackPhotoActions && styles.buttonGroupStack]}>
                 <AppButton
-                  label="Open gallery"
+                  label={Platform.OS === 'web' ? 'Choose photo' : 'Open gallery'}
                   icon="images-outline"
                   onPress={openGallery}
                   disabled={isPredicting}
-                  style={[styles.mediaButton, isCompact && styles.mediaButtonStack]}
+                  style={[styles.mediaButton, stackPhotoActions && styles.mediaButtonStack]}
                 />
-                <AppButton
-                  label="Take photo"
-                  icon="camera-outline"
-                  variant="secondary"
-                  onPress={openCamera}
-                  disabled={isPredicting}
-                  style={[styles.mediaButton, isCompact && styles.mediaButtonStack]}
-                />
+                {canUseCamera ? (
+                  <AppButton
+                    label="Take photo"
+                    icon="camera-outline"
+                    variant="secondary"
+                    onPress={openCamera}
+                    disabled={isPredicting}
+                    style={[styles.mediaButton, stackPhotoActions && styles.mediaButtonStack]}
+                  />
+                ) : null}
               </View>
             </View>
           ) : (
@@ -214,23 +368,31 @@ const PredictionScreen = () => {
                 </View>
               </View>
 
-              <View style={[styles.buttonGroup, styles.previewActions, isCompact && styles.buttonGroupStack]}>
+              <View
+                style={[
+                  styles.buttonGroup,
+                  styles.previewActions,
+                  stackPhotoActions && styles.buttonGroupStack,
+                ]}
+              >
                 <AppButton
                   label="Choose another"
                   icon="images-outline"
                   variant="secondary"
                   onPress={openGallery}
                   disabled={isPredicting}
-                  style={[styles.mediaButton, isCompact && styles.mediaButtonStack]}
+                  style={[styles.mediaButton, stackPhotoActions && styles.mediaButtonStack]}
                 />
-                <AppButton
-                  label="Take new photo"
-                  icon="camera-outline"
-                  variant="secondary"
-                  onPress={openCamera}
-                  disabled={isPredicting}
-                  style={[styles.mediaButton, isCompact && styles.mediaButtonStack]}
-                />
+                {canUseCamera ? (
+                  <AppButton
+                    label="Take new photo"
+                    icon="camera-outline"
+                    variant="secondary"
+                    onPress={openCamera}
+                    disabled={isPredicting}
+                    style={[styles.mediaButton, stackPhotoActions && styles.mediaButtonStack]}
+                  />
+                ) : null}
               </View>
             </>
           )}
@@ -368,6 +530,7 @@ const PredictionScreen = () => {
                             key={guide.id}
                             accessibilityRole="button"
                             accessibilityLabel={`Open alternative guide ${guide.name}`}
+                            hitSlop={{ top: 6, bottom: 6, left: 2, right: 2 }}
                             onPress={() =>
                               navigation.navigate('DiseaseDetail', { diseaseId: guide.id })
                             }
@@ -420,6 +583,7 @@ const PredictionScreen = () => {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
+    overflow: 'hidden',
     backgroundColor: colors.background,
   },
   pageGlow: {

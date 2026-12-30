@@ -196,7 +196,7 @@ const HomePage = () => {
             <Pressable
               accessibilityRole="button"
               onPress={() => navigation.navigate('CropsScreen')}
-              hitSlop={8}
+              hitSlop={12}
               style={({ pressed }) => [styles.viewAll, pressed && styles.cardPressed]}
             >
               <Text style={styles.viewAllText}>View all</Text>
@@ -292,6 +292,7 @@ const HomePage = () => {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
+    overflow: 'hidden',
     backgroundColor: colors.background,
   },
   pageGlow: {

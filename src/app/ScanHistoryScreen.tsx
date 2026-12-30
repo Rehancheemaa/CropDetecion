@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Alert,
   Image,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -38,6 +39,18 @@ const ScanHistoryScreen = () => {
   const { history, isLoaded, clearHistory } = useScanHistory();
 
   const confirmClear = () => {
+    if (Platform.OS === 'web') {
+      const confirmed =
+        typeof window !== 'undefined' &&
+        window.confirm(
+          'Clear scan history?\n\nThis removes every saved result from this browser. It cannot be undone.',
+        );
+      if (confirmed) {
+        clearHistory();
+      }
+      return;
+    }
+
     Alert.alert(
       'Clear scan history?',
       'This removes every saved result from this device. It cannot be undone.',
@@ -104,6 +117,7 @@ const ScanHistoryScreen = () => {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Open ${guide.name} guide`}
+            hitSlop={8}
             onPress={() => navigation.navigate('DiseaseDetail', { diseaseId: guide.id })}
             style={({ pressed }) => [styles.guideLink, pressed && styles.pressed]}
           >
@@ -116,6 +130,7 @@ const ScanHistoryScreen = () => {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Start another scan"
+            hitSlop={8}
             onPress={() => navigation.navigate('PredictionScreen')}
             style={({ pressed }) => [styles.guideLink, pressed && styles.pressed]}
           >
@@ -176,7 +191,7 @@ const ScanHistoryScreen = () => {
                 <Pressable
                   accessibilityRole="button"
                   onPress={confirmClear}
-                  hitSlop={8}
+                  hitSlop={10}
                   style={({ pressed }) => [styles.clearButton, pressed && styles.pressed]}
                 >
                   <Ionicons name="trash-outline" size={15} color={colors.danger} />
@@ -187,7 +202,9 @@ const ScanHistoryScreen = () => {
               <View style={styles.note}>
                 <Ionicons name="phone-portrait-outline" size={18} color={colors.primary} />
                 <Text style={styles.noteText}>
-                  History is stored on this device. Up to 30 recent scans are kept.
+                  {Platform.OS === 'web'
+                    ? 'History is stored in this browser. Up to 30 recent scans are kept.'
+                    : 'History is stored on this device. Up to 30 recent scans are kept.'}
                 </Text>
               </View>
             </>

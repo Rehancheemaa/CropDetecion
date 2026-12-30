@@ -78,3 +78,10 @@ web-build/
 .env
 .env.*
 !.env.example
+
+# local APK deliverables
+/builds/
+
+# Store submission credentials (never commit)
+/secrets/
+play-service-account*.json

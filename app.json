@@ -7,14 +7,28 @@
     "icon": "./assets/icon.png",
     "scheme": "cropscare",
     "userInterfaceStyle": "light",
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/icon.png"
+    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.cropdetecion",
-      "appleTeamId": "N7YD3LXZ4T"
+      "appleTeamId": "N7YD3LXZ4T",
+      "buildNumber": "1",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.cropdetecion",
-      "icon": "./assets/icon.png"
+      "icon": "./assets/icon.png",
+      "versionCode": 1,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "plugins": [
       [
@@ -24,7 +38,14 @@
           "cameraPermission": "Crops Care uses your camera to photograph crop leaves for disease detection.",
           "microphonePermission": false
         }
-      ]
-    ]
+      ],
+      "expo-font"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "b7611b34-3724-4bab-a822-5d394b037820"
+      }
+    },
+    "owner": "rehancheemaa"
   }
 }

@@ -43,7 +43,11 @@ const DiseaseDetailScreen = () => {
   const crop = getCropById(guide.cropId);
   const healthy = guide.category === 'Healthy';
   const gap = isCompact ? 12 : 16;
-  const cardWidth = isTablet ? Math.floor((contentWidth - gap) / 2) : contentWidth;
+  // The screen caps its content at 1000px, which is narrower than the shared
+  // contentWidth on desktop. Base the card width on what is actually visible so the
+  // two-column guide layout also fits on wide screens.
+  const usableWidth = Math.min(contentWidth, 1000 - gutter * 2);
+  const cardWidth = isTablet ? Math.floor((usableWidth - gap) / 2) : usableWidth;
 
   const sections: { title: string; body: string; icon: IconName; color: string; tint: string }[] = [
     {
@@ -127,24 +131,6 @@ const DiseaseDetailScreen = () => {
             ))}
           </View>
 
-          {guide.galleryRoute ? (
-            <View style={styles.galleryAction}>
-              <View style={styles.galleryCopy}>
-                <Text style={styles.galleryEyebrow}>SEE IT FOR YOURSELF</Text>
-                <Text style={styles.galleryTitle}>Reference photo gallery</Text>
-                <Text style={styles.galleryText}>
-                  Compare the guide with real examples and zoom in on each photo.
-                </Text>
-              </View>
-              <AppButton
-                label="Open photo gallery"
-                icon="images-outline"
-                trailingIcon="arrow-forward"
-                onPress={() => navigation.navigate(guide.galleryRoute!)}
-              />
-            </View>
-          ) : null}
-
           <View style={styles.safety}>
             <View style={styles.safetyIcon}>
               <Ionicons name="information-circle-outline" size={22} color={colors.primary} />
@@ -161,6 +147,7 @@ const DiseaseDetailScreen = () => {
 
           <Pressable
             accessibilityRole="button"
+            hitSlop={{ top: 8, bottom: 8 }}
             onPress={() => navigation.goBack()}
             style={({ pressed }) => [styles.backLink, pressed && styles.pressed]}
           >

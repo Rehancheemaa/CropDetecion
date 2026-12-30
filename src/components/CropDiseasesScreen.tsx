@@ -117,29 +117,16 @@ const CropDiseasesScreen = ({ crop }: CropDiseasesScreenProps) => {
                       {expanded ? 'Hide summary' : 'Quick summary'}
                     </Text>
                   </Pressable>
-                  {guide.galleryRoute ? (
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={`View ${guide.name} reference photos`}
-                      hitSlop={6}
-                      onPress={() => navigation.navigate(guide.galleryRoute!)}
-                      style={({ pressed }) => [styles.actionButton, pressed && styles.textPressed]}
-                    >
-                      <Text style={styles.secondaryButtonText}>View photos</Text>
-                      <Ionicons name="images-outline" size={16} color={colors.muted} />
-                    </Pressable>
-                  ) : (
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={`Open full ${guide.name} guide`}
-                      hitSlop={6}
-                      onPress={() => navigation.navigate('DiseaseDetail', { diseaseId: guide.id })}
-                      style={({ pressed }) => [styles.actionButton, pressed && styles.textPressed]}
-                    >
-                      <Text style={styles.secondaryButtonText}>Full guide</Text>
-                      <Ionicons name="book-outline" size={16} color={colors.muted} />
-                    </Pressable>
-                  )}
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Open full ${guide.name} guide`}
+                    hitSlop={6}
+                    onPress={() => navigation.navigate('DiseaseDetail', { diseaseId: guide.id })}
+                    style={({ pressed }) => [styles.actionButton, pressed && styles.textPressed]}
+                  >
+                    <Text style={styles.secondaryButtonText}>Full guide</Text>
+                    <Ionicons name="book-outline" size={16} color={colors.muted} />
+                  </Pressable>
                 </View>
 
                 {expanded ? (
@@ -149,6 +136,9 @@ const CropDiseasesScreen = ({ crop }: CropDiseasesScreenProps) => {
                       <Text style={styles.detailText}>{guide.summary}</Text>
                       <Text style={styles.detailSymptoms}>{guide.symptoms}</Text>
                       <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={`See signs, causes, management and prevention for ${guide.name}`}
+                        hitSlop={8}
                         onPress={() => navigation.navigate('DiseaseDetail', { diseaseId: guide.id })}
                         style={styles.moreLink}
                       >
@@ -246,7 +236,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     paddingBottom: 12,
   },
-  actionButton: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 4 },
+  actionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    minHeight: 44,
+  },
   readButtonText: { color: colors.primary, fontSize: 13, fontWeight: '800' },
   secondaryButtonText: { color: colors.muted, fontSize: 12, fontWeight: '700' },
   textPressed: { opacity: 0.55 },

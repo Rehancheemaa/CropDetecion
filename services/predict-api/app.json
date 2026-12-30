@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "Crops Care API",
+    "slug": "crops-care-api",
+    "version": "1.0.0",
+    "scheme": "cropscareapi",
+    "userInterfaceStyle": "light",
+    "web": {
+      "bundler": "metro",
+      "output": "server"
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "49325dbc-c023-4e83-b33f-f1ca37cae336"
+      }
+    },
+    "owner": "rehancheemaa"
+  }
+}

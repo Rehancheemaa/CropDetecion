@@ -1,18 +1,13 @@
-// Gemini (Google AI Studio) configuration.
+// Public base URL for the Crops Care screening service. The Gemini API key lives only
+// on that server; it is never bundled into the mobile app.
 //
-// Create a local .env file containing:
-//   EXPO_PUBLIC_GEMINI_API_KEY=your_google_ai_studio_key
-//
-// Expo exposes EXPO_PUBLIC_* values to the app at build time. Do not commit your real
-// .env file. For production, move Gemini requests to a backend so the key never ships
-// inside the app binary.
-export const GEMINI_API_KEY = process.env.EXPO_PUBLIC_GEMINI_API_KEY ?? '';
+// Local development:
+//   cd services/predict-api && npx expo start --web --port 8082
+//   EXPO_PUBLIC_PREDICT_API_URL=http://localhost:8082
+export const DEFAULT_PREDICT_API_URL = 'https://crops-care-api.expo.app';
 
-// Any vision-capable Gemini model works. If the API complains that the model was not
-// found, list what your key can use with:
-//   curl "https://generativelanguage.googleapis.com/v1beta/models" -H "x-goog-api-key: $EXPO_PUBLIC_GEMINI_API_KEY"
-export const GEMINI_MODEL = 'gemini-3.5-flash-lite';
+export const PREDICT_API_URL = (
+  process.env.EXPO_PUBLIC_PREDICT_API_URL?.trim() || DEFAULT_PREDICT_API_URL
+).replace(/\/+$/, '');
 
-// Newer Gemini models regularly answer 503 "experiencing high demand" during spikes, so
-// predictions fall through to these in order instead of failing.
-export const GEMINI_FALLBACK_MODELS = ['gemini-3.1-flash-lite'];
+export const PRIVACY_POLICY_URL = `${PREDICT_API_URL}/privacy`;
